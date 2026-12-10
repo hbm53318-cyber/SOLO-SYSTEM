@@ -1,20 +1,28 @@
 # SOLO SYSTEM
 
-An Arabic-first personal progression PWA inspired by RPG/anime system interfaces.
+Arabic-first, RTL personal progression PWA with an original anime/RPG-inspired interface.
 
-## Core features
-- Arabic RTL player dashboard and optional immersive Anime Mode.
-- Player profile preferences: training place, experience level, available equipment, and personal goals.
-- XP, levels, ranks, quests, achievements, and progress history.
-- Private cloud progress storage through Supabase Auth + Postgres.
-- Per-user Row Level Security policies.
-
-## Safety and privacy
-- No body photos, body-shape analysis, or appearance scoring.
-- No weight-loss targets or body comparison.
-- Progress is based on consistency, self-selected goals, and safe activities.
-- User records are protected by Row Level Security.
+## Current implementation
+- Email/password sign-up and sign-in through Supabase Auth.
+- Player onboarding: display name, training location, experience level, weekly activity target, personal growth goals, and available home equipment.
+- Dashboard with XP, levels, ranks (E → SS), quest completion count, active days, daily missions, and recent history.
+- Custom missions with capped XP rewards and one completion per mission per day.
+- Immersive Anime Mode toggle with a cinematic blue-violet interface and system notifications.
+- PWA manifest, app icon, and offline app-shell caching.
+- Long-term challenge, challenge-step, skill-track, title, cosmetic inventory, and activity-log tables prepared in the database.
 
 ## Backend
-Supabase project: SOLO-SYSTEM (EU West).
-The service-role key must never be exposed in client code.
+- Supabase project: `SOLO-SYSTEM` in EU West.
+- Supabase Auth + Postgres.
+- Row Level Security is enabled on all player tables.
+- XP is awarded by a database trigger; player stats are read-only from the client.
+- Only the publishable API key is included in the frontend. Never expose a secret or service-role key.
+
+## Privacy and wellbeing
+- No body photos, body-shape analysis, appearance scoring, or weight-loss targets.
+- Progress is based on consistency and self-selected goals.
+- Training is optional and should be adapted to the player's comfort and circumstances.
+- Each account can access only its own player data.
+
+## Deploy
+See [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) for GitHub Pages and Supabase Auth URL setup.
