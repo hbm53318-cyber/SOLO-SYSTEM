@@ -286,9 +286,10 @@ async function loadExpansion() {
     const [exams,attempts,logs,leaderboard]=await Promise.all([
       api("/rest/v1/monthly_exams?select=*&is_active=eq.true&starts_at=lte."+openTime+"&order=exam_month.desc&limit=5"),
       api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
-      api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8")
+      api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8"),
+      api("/rest/v1/player_public_leaderboard?select=*&order=total_xp.desc&limit=10")
     ]);
-    renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);
+    renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);renderLeaderboard(leaderboard||[]);
   }catch(err){$("examList").innerHTML='<p class="muted">تعذر تحميل النظام الإضافي: '+escapeHtml(err.message)+'</p>';}
 }
 const difficultyDescriptions={easy:"مهام قصيرة وبداية مريحة.",normal:"توازن بين التحدي والراحة.",hard:"مهام تعلم أعمق ومراحل أطول.",hell:"مسار طويل يتطلب تخطيطًا وصبرًا؛ دون ضغط بدني."};
