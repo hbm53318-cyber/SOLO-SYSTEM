@@ -283,13 +283,16 @@ async function loadExpansion() {
     $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، "); $("leaderboardOptIn").checked=!!settings[0].leaderboard_opt_in;
     await api("/rest/v1/rpc/get_or_create_personal_exam",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
     const openTime=encodeURIComponent(new Date().toISOString());
-    const [exams,attempts,logs,leaderboard]=await Promise.all([
+    const [exams,attempts,logs,leaderboard,weeklyBoard,monthlyBoard]=await Promise.all([
       api("/rest/v1/monthly_exams?select=*&is_active=eq.true&starts_at=lte."+openTime+"&order=exam_month.desc&limit=5"),
       api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
       api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8"),
-      api("/rest/v1/player_public_leaderboard?select=*&order=total_xp.desc&limit=10")
+      api("/rest/v1/player_public_leaderboard?select=*&order=total_xp.desc&limit=10"),
+      api("/rest/v1/player_public_leaderboard?select=*&order=weekly_xp.desc&limit=10"),
+      api("/rest/v1/player_public_leaderboard?select=*&order=monthly_xp.desc&limit=10")
     ]);
-    renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);renderLeaderboard(leaderboard||[]);
+    renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);
+    renderLeaderboard({total:leaderboard||[],weekly:weeklyBoard||[],monthly:monthlyBoard||[]});
   }catch(err){$("examList").innerHTML='<p class="muted">تعذر تحميل النظام الإضافي: '+escapeHtml(err.message)+'</p>';}
 }
 const difficultyDescriptions={easy:"مهام قصيرة وبداية مريحة.",normal:"توازن بين التحدي والراحة.",hard:"مهام تعلم أعمق ومراحل أطول.",hell:"مسار طويل يتطلب تخطيطًا وصبرًا؛ دون ضغط بدني."};
@@ -353,7 +356,21 @@ loadDashboard=async function(){await originalLoadDashboard();await loadExpansion
 
 
 $("leaderboardOptIn").addEventListener("change",async()=>{try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({leaderboard_opt_in:$("leaderboardOptIn").checked,updated_at:new Date().toISOString()})});await loadExpansion();}catch(err){alert(err.message);$("leaderboardOptIn").checked=!$("leaderboardOptIn").checked;}});
-async function renderLeaderboard(rows){const list=$("leaderboardList");if(!rows?.length){list.innerHTML='<p class="muted small">لا يوجد لاعبون مشاركون بعد. فعّل المشاركة الاختيارية للظهور هنا.</p>';return;}list.innerHTML=rows.map((p,i)=>'<div class="leaderboard-row"><b>#'+(i+1)+'</b><span>'+escapeHtml(p.display_name)+'</span><strong>'+p.total_xp+' XP</strong><small>'+p.current_rank+'</small></div>').join("");}
+let currentBoard="total";
+const leaderboardCache={total:[],weekly:[],monthly:[]};
+function renderLeaderboard(data){
+  leaderboardCache.total=data.total||[];
+  leaderboardCache.weekly=data.weekly||[];
+  leaderboardCache.monthly=data.monthly||[];
+  const rows=leaderboardCache[currentBoard]||[];
+  const field=currentBoard==="weekly"?"weekly_xp":currentBoard==="monthly"?"monthly_xp":"total_xp";
+  document.querySelectorAll("[data-board]").forEach(button=>button.classList.toggle("active",button.dataset.board===currentBoard));
+  const list=$("leaderboardList");
+  if(!rows.length){list.innerHTML='<p class="muted small">لا يوجد لاعبون مشاركون بعد. فعّل المشاركة الاختيارية للظهور هنا.</p>';return;}
+  list.innerHTML=rows.map((p,i)=>'<div class="leaderboard-row"><b>#'+(i+1)+'</b><span>'+escapeHtml(p.display_name)+'</span><strong>'+(p[field]||0)+' XP</strong><small>'+p.current_rank+'</small></div>').join("");
+}
+document.querySelectorAll("[data-board]").forEach(button=>button.addEventListener("click",()=>{currentBoard=button.dataset.board;renderLeaderboard(leaderboardCache);}));
+
 
 $("suggestMealBtn").addEventListener("click",()=>{
  const items=$("pantryInput").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
