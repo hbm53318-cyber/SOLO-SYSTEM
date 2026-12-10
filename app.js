@@ -191,7 +191,7 @@ $("animeToggle").addEventListener("click",async()=>{
   const next = !profile.anime_mode;
   try {
     await api("/rest/v1/player_profiles?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({anime_mode:next,updated_at:new Date().toISOString()})});
-    profile.anime_mode=next; renderDashboard([]);
+    profile.anime_mode=next; await loadDashboard(); showSystemToast(next ? "تم تفعيل وضع النظام الغامر" : "تم إيقاف وضع النظام الغامر");
   } catch(err) { alert(err.message); }
 });
 $("editProfileBtn").addEventListener("click",()=>{
