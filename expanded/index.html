@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b18">
+  <meta name="description" content="SOLO SYSTEM — نظامك الشخصي للتطور والإنجاز">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>SOLO SYSTEM</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>SOLO<span class="brand-light"> SYSTEM</span></span></a>
+    <div class="top-actions"><span id="connection" class="connection"><i></i> غير متصل</span><button id="animeToggle" class="mode-btn">✦ تفعيل وضع الأنمي</button><button id="logoutBtn" class="icon-btn hidden" aria-label="تسجيل الخروج">↗</button></div>
+  </header>
+  <main>
+    <section id="authView" class="auth-layout">
+      <div class="auth-copy">
+        <div class="eyebrow"><span class="pulse"></span> نظام التطور الشخصي — الإصدار 1.0</div>
+        <h1>كل يوم،<br><span class="gradient-text">نسخة أقوى منك.</span></h1>
+        <p>حوّل أهدافك إلى مهام. أنجز، اجمع الخبرة، وافتح مستواك التالي — بطريقتك وإيقاعك.</p>
+        <div class="feature-pills"><span>✦ مستويات ورتب</span><span>⌁ مهام ذكية</span><span>◈ سجل تطورك</span></div>
+        <div class="portal-art"><div class="portal-ring ring-one"></div><div class="portal-ring ring-two"></div><div class="portal-core"><span>AWAKEN</span><b>∞</b></div><div class="portal-caption">YOUR JOURNEY STARTS HERE</div></div>
+      </div>
+      <div class="auth-card glass">
+        <div class="card-kicker">PLAYER ACCESS / 001</div>
+        <h2 id="authTitle">إنشاء حساب اللاعب</h2>
+        <p class="muted" id="authSubtitle">ابدأ رحلتك واحفظ تقدمك على حسابك.</p>
+        <form id="authForm">
+          <label>البريد الإلكتروني<input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+          <label>كلمة المرور<input id="password" type="password" minlength="8" autocomplete="new-password" required placeholder="8 أحرف على الأقل"></label>
+          <button class="primary-btn full" id="authSubmit" type="submit">إنشاء حساب <span>←</span></button>
+        </form>
+        <button id="authSwitch" class="text-btn">لديك حساب بالفعل؟ تسجيل الدخول</button>
+        <p id="authMessage" class="message" aria-live="polite"></p>
+        <div class="privacy-note">🔒 بيانات تقدمك خاصة بحسابك. لا نطلب صور الجسم أو نقيم المظهر.</div>
+      </div>
+    </section>
+
+    <section id="onboardingView" class="onboarding hidden">
+      <div class="section-eyebrow">INITIALIZATION / PLAYER SETUP</div>
+      <h1>تم رصد لاعب جديد.</h1><p class="muted">خلّينا نضبط النظام على أهدافك وواقع يومك.</p>
+      <form id="profileForm" class="setup-grid glass">
+        <label>اسم اللاعب<input id="displayName" maxlength="40" required placeholder="اكتب الاسم اللي تحبه"></label>
+        <label>مكان التدريب<select id="trainingPlace"><option value="home">البيت</option><option value="gym">الجيم</option><option value="both">الاتنين</option><option value="not_sure">لسه مش محدد</option></select></label>
+        <label>مستوى الخبرة<select id="experience"><option value="beginner">مبتدئ</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select></label>
+        <label>عدد أيام النشاط اللي يناسبك أسبوعيًا<select id="weeklyTarget"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>3 أيام</option><option value="4">4 أيام</option><option value="5">5 أيام</option></select></label>
+        <fieldset class="wide"><legend>إيه أهم الحاجات اللي عايز تطورها؟</legend><div class="choice-grid">
+          <label class="choice"><input type="checkbox" name="goal" value="study" checked><span>📚 الدراسة والتركيز</span></label>
+          <label class="choice"><input type="checkbox" name="goal" value="movement"><span>⚡ الحركة والنشاط</span></label>
+          <label class="choice"><input type="checkbox" name="goal" value="skill"><span>🧠 تعلم مهارة</span></label>
+          <label class="choice"><input type="checkbox" name="goal" value="wellbeing" checked><span>🌙 روتين وراحة</span></label>
+          <label class="choice"><input type="checkbox" name="goal" value="creative"><span>🎨 الإبداع</span></label>
+        </div></fieldset>
+        <fieldset class="wide"><legend>المعدات المتاحة في البيت (اختياري)</legend><div class="choice-grid">
+          <label class="choice"><input type="checkbox" name="equipment" value="bodyweight"><span>بدون معدات</span></label>
+          <label class="choice"><input type="checkbox" name="equipment" value="dumbbells"><span>دمبل</span></label>
+          <label class="choice"><input type="checkbox" name="equipment" value="resistance_bands"><span>أستيك مقاومة</span></label>
+          <label class="choice"><input type="checkbox" name="equipment" value="mat"><span>مرتبة تمارين</span></label>
+          <label class="choice"><input type="checkbox" name="equipment" value="other"><span>معدات أخرى</span></label>
+        </div></fieldset>
+        <p class="wide muted small">مش محتاج وزن أو صور جسمك. هنقيس التقدم بالاستمرارية والمهام اللي تختارها، وتقدر تغيّر بياناتك في أي وقت.</p>
+        <button class="primary-btn wide" type="submit">إنشاء ملف اللاعب وبدء الرحلة <span>←</span></button>
+      </form>
+    </section>
+
+    <section id="dashboardView" class="dashboard hidden">
+      <div class="welcome-row"><div><div class="section-eyebrow">PLAYER STATUS / ONLINE</div><h1>أهلاً، <span id="playerName">Player</span></h1><p class="muted" id="dailyLine">رحلتك بتبدأ بخطوة صغيرة.</p></div><div class="rank-seal"><span>RANK</span><b id="rankValue">E</b><small id="levelValue">LV. 1</small></div></div>
+      <div class="stats-grid">
+        <article class="stat-card glass"><span class="stat-label">إجمالي الخبرة</span><strong id="xpValue">0 <small>XP</small></strong><div class="xp-track"><i id="xpBar"></i></div><small id="xpNext">100 XP للمستوى التالي</small></article>
+        <article class="stat-card glass"><span class="stat-label">المهام المكتملة</span><strong id="completedValue">0</strong><small>إنجاز وراء إنجاز</small></article>
+        <article class="stat-card glass"><span class="stat-label">أيام النشاط</span><strong id="activeDaysValue">0</strong><small>كل خطوة محسوبة</small></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">DAILY MISSIONS</div><h2>مهام اليوم</h2></div><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div><div id="questList" class="quest-list"></div></section>
+        <aside class="side-stack">
+          <section class="panel glass quote-panel"><div class="section-eyebrow">SYSTEM MESSAGE</div><div class="quote-mark">“</div><h3 id="quoteText">التقدم الحقيقي هو إنك ترجع وتحاول تاني.</h3><small>رسالة النظام اليومية</small></section>
+          <section class="panel glass"><div class="section-eyebrow">PLAYER PROFILE</div><h3>إعدادات اللاعب</h3><div id="profileSummary" class="profile-summary"></div><button id="editProfileBtn" class="outline-btn full">تعديل الملف</button></section>
+        </aside>
+      </div>
+      <section class="panel glass history-panel"><div class="panel-head"><div><div class="section-eyebrow">RECENT RECORDS</div><h2>سجل الإنجازات</h2></div></div><div id="historyList" class="history-list"><p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p></div></section>
+      <div class="content-grid extra-systems">
+        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">BOSS MISSIONS</div><h2>التحديات الكبرى</h2></div><button id="addChallengeBtn" class="outline-btn">＋ تحدي جديد</button></div><div id="challengeList" class="quest-list"><p class="muted">حوّل هدفك الكبير لمراحل صغيرة.</p></div></section>
+        <section class="panel glass"><div class="section-eyebrow">SKILL TREE</div><h2>شجرة المهارات</h2><div id="skillTrackList" class="skill-list"></div></section>
+      </div>
+      <div class="content-grid extra-systems">
+        <section class="panel glass"><div class="section-eyebrow">TITLES COLLECTION</div><h2>الألقاب المفتوحة</h2><div id="titleList" class="collection-list"></div></section>
+        <section class="panel glass"><div class="section-eyebrow">PLAYER INVENTORY</div><h2>المقتنيات</h2><div id="inventoryList" class="collection-list"></div></section>
+      </div>
+
+      <div class="content-grid extra-systems expansion-grid">
+        <section class="panel glass"><div class="section-eyebrow">MONTHLY TRIAL / 5 DAYS</div><h2>امتحان النظام الشهري</h2><p class="muted small">امتحان موحد بوقت إغلاق ثابت. أكمل المهام قبل انتهاء الخمسة أيام لتحصل على مكافأة الخبرة المحددة.</p><div id="examList" class="quest-list"><p class="muted">جاري تحميل الامتحانات...</p></div></section>
+        <section class="panel glass"><div class="section-eyebrow">HELL MODE</div><h2>مستوى صعوبة النظام</h2><p class="muted small">الصعوبة تغيّر طول المهام وتحديات التعلم، وليس الضغط البدني أو تقليل الراحة.</p><label>وضع النظام<select id="difficultySelect"><option value="easy">Easy · هادئ</option><option value="normal">Normal · عادي</option><option value="hard">Hard · متقدم</option><option value="hell">Hell · طويل المدى</option></select></label><p id="difficultyNote" class="message"></p></section>
+      </div>
+      <div class="content-grid extra-systems expansion-grid">
+        <section class="panel glass"><div class="section-eyebrow">NUTRITION SYSTEM</div><h2>النظام الغذائي المتوازن</h2><p class="muted small">سجّل المتاح عندك، وخلي النظام يساعدك تختار وجبات متنوعة من غير حرمان أو حسابات قاسية.</p><label>الأطعمة الموجودة في البيت<input id="pantryInput" placeholder="مثلاً: بيض، فول، أرز، زبادي، خضار"></label><button id="savePantryBtn" class="outline-btn full">حفظ الأطعمة المتاحة</button><button id="suggestMealBtn" class="outline-btn full" type="button">اقترح وجبة من الموجود</button><div id="mealSuggestions" class="meal-suggestions"></div><form id="nutritionForm" class="nutrition-form"><label>نوع الوجبة<select id="mealType"><option value="breakfast">فطار</option><option value="lunch">غداء</option><option value="dinner">عشاء</option><option value="snack">وجبة خفيفة</option><option value="water">شرب مياه</option></select></label><label>ماذا تناولت؟<input id="mealFoods" placeholder="اكتب الأطعمة أو المشروبات"></label><label>ملاحظة اختيارية<input id="mealNote" maxlength="500" placeholder="مثلاً: وجبة في البيت"></label><button class="primary-btn full" type="submit">إضافة للسجل</button></form><div id="nutritionList" class="nutrition-list"></div></section>
+        <section class="panel glass"><div class="section-eyebrow">3D TRAINING GUIDE</div><h2>شرح الحركة</h2><p class="muted small">نموذج توضيحي مبسط للحركة الآمنة. الشرح منفصل عن الامتحان والكاميرا.</p><div class="guide-stage"><div class="guide-orbit"></div><div class="guide-avatar"><i class="head"></i><i class="torso"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i></div><span class="guide-label">MOTION GUIDE</span></div><h3>تهيئة وحركة خفيفة</h3><ol class="guide-steps"><li>ابدأ في مساحة آمنة ومريحة.</li><li>تحرك ببطء ومن غير إجبار للمفاصل.</li><li>توقف وخذ راحة إذا شعرت بألم أو دوخة.</li></ol><p class="muted small">ده نموذج بصري أولي، مش مدرب طبي أو نظام تحليل حركة بالكاميرا.</p></section>
+      </div>
+<section class="panel glass leaderboard-panel"><div class="section-eyebrow">GLOBAL RANKING</div><h2>ترتيب اللاعبين</h2><label class="optin-row"><input id="leaderboardOptIn" type="checkbox"> أسمح بعرض اسمي المستعار ونقاط الخبرة في الترتيب العام</label><p class="muted small">المشاركة اختيارية. لن تظهر بيانات حسابك أو بريدك الإلكتروني.</p><div id="leaderboardList" class="leaderboard-list"><p class="muted">جاري تحميل الترتيب...</p></div></section>\n      <footer class="footer-note">SOLO SYSTEM · نظامك، رحلتك، وتقدمك أنت.</footer>
+    </section>
+  </main>
+  <dialog id="questDialog" class="dialog glass"><form id="questForm" method="dialog"><button type="button" class="dialog-close" id="closeQuest">×</button><div class="section-eyebrow">NEW MISSION</div><h2>أضف مهمة</h2><label>اسم المهمة<input id="questTitle" maxlength="100" required placeholder="مثلاً: مراجعة درس لمدة 20 دقيقة"></label><label>التصنيف<select id="questCategory"><option value="study">دراسة</option><option value="movement">حركة ونشاط</option><option value="wellbeing">راحة وروتين</option><option value="skill">مهارة</option><option value="personal">شخصي</option></select></label><label>مستوى المهمة<select id="questDifficulty"><option value="easy">سهل · 10 XP</option><option value="normal">متوسط · 20 XP</option><option value="challenge">تحدي · 35 XP</option></select></label><button class="primary-btn full" type="submit">إضافة المهمة</button><p id="questMessage" class="message"></p></form></dialog>
+  <div id="systemToast" class="system-toast" role="status" aria-live="polite"></div>\n  <dialog id="challengeDialog" class="dialog glass"><form id="challengeForm" method="dialog"><button type="button" class="dialog-close" id="closeChallenge">×</button><div class="section-eyebrow">BOSS MISSION / LONG TERM</div><h2>تحدي كبير جديد</h2><label>اسم التحدي<input id="challengeTitle" maxlength="100" required placeholder="مثلاً: إنهاء وحدة دراسية"></label><label>وصف التحدي<textarea id="challengeDescription" maxlength="500" rows="3" placeholder="إيه النتيجة اللي عايز توصل لها؟"></textarea></label><label>التصنيف<select id="challengeCategory"><option value="study">دراسة</option><option value="movement">حركة ونشاط</option><option value="skill">مهارة</option><option value="wellbeing">روتين وراحة</option><option value="personal">شخصي</option></select></label><label>مراحل التحدي (كل مرحلة في سطر)<textarea id="challengeSteps" rows="4" placeholder="المرحلة الأولى\nالمرحلة الثانية\nالمرحلة الثالثة"></textarea></label><button class="primary-btn full" type="submit">إنشاء التحدي</button><p id="challengeMessage" class="message"></p></form></dialog>
+  <script src="./app.js"></script>
+</body>
+</html>

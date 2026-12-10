@@ -29,3 +29,10 @@ Arabic-first, RTL personal progression PWA with an original anime/RPG-inspired i
 
 ## Deploy
 See [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) for GitHub Pages and Supabase Auth URL setup.
+
+
+## Expanded edition
+The legacy release remains available at the repository root. The expanded edition is published separately at:
+`/expanded/`
+
+Expanded modules include five-day global and profile-based monthly exams, server-awarded exam XP, opt-in public XP rankings, difficulty tracks, nutrition logging and pantry-based meal suggestions, and an illustrated movement guide. Camera-based repetition detection and a full 3D motion model are not part of this release yet.
