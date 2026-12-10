@@ -47,7 +47,7 @@ if (host) {
       new THREE.BoxGeometry(2.0, 2.2, 0.09),
       new THREE.MeshStandardMaterial({ color: 0x1e3154, roughness: 0.9 })
     );
-    wall.position.set(0, 1.1, -0.82);
+    wall.material.transparent = true;\n    wall.material.opacity = 0.22;\n    wall.material.depthWrite = false;\n    wall.position.set(0, 1.1, 0.82);
     scene.add(wall);
 
     const avatar = new THREE.Group();
@@ -85,7 +85,7 @@ if (host) {
       shoulder.position.set(side*0.23,1.3,0);
       avatar.add(shoulder);
       bone(shoulder,[0,0,0],[0,-0.31,0.04],0.075,bodyMat);
-      bone(shoulder,[0,-0.31,0.04],[0,-0.55,0.28],0.065,accentMat);
+      bone(shoulder,[0,-0.31,0.04],[0,-0.55,0.56],0.065,accentMat);
       sphere(shoulder,0,-0.55,0.28,0.055,jointMat);
       shoulderPivots.push(shoulder);
 
