@@ -127,7 +127,6 @@ $("profileForm").addEventListener("submit", async (e) => {
       updated_at: new Date().toISOString()
     };
     await api("/rest/v1/player_profiles?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
-    await api("/rest/v1/player_stats?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({user_id:session.user.id})});
     const existing = await api("/rest/v1/player_quests?select=id&limit=1");
     if (!existing.length) {
       await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(defaultMissions(goals,payload.training_place).map(q=>({...q,user_id:session.user.id})))});
