@@ -33,6 +33,14 @@ function setMessage(id, msg, bad=false) {
 function show(view) {
   ["authView","onboardingView","dashboardView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
 }
+function showSystemToast(message) {
+  const toast = $("systemToast");
+  if (!toast) return;
+  toast.textContent = "SYSTEM // " + message;
+  toast.classList.add("show");
+  window.clearTimeout(showSystemToast.timer);
+  showSystemToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+}
 function setConnected(on) {
   $("connection").innerHTML = on ? "<i style='background:#5de3b2'></i> متصل بالنظام" : "<i></i> غير متصل";
 }
