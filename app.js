@@ -280,7 +280,7 @@ async function loadExpansion() {
   try {
     let settings=await api("/rest/v1/player_system_settings?select=*&user_id=eq."+session.user.id+"&limit=1");
     if(!settings.length){await api("/rest/v1/player_system_settings",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id})});settings=[{difficulty:"normal",pantry_items:[]}];}
-    $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، ");
+    $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، "); $("leaderboardOptIn").checked=!!settings[0].leaderboard_opt_in;
     const [exams,attempts,logs]=await Promise.all([
       api("/rest/v1/monthly_exams?select=*&is_active=eq.true&order=exam_month.desc&limit=5"),
       api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
@@ -312,4 +312,7 @@ function renderNutrition(logs){const labels={breakfast:"فطار",lunch:"غدا�
 const originalLoadDashboard=loadDashboard;
 loadDashboard=async function(){await originalLoadDashboard();await loadExpansion();};
 
-boot();
+
+$("leaderboardOptIn").addEventListener("change",async()=>{try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({leaderboard_opt_in:$("leaderboardOptIn").checked,updated_at:new Date().toISOString()})});await loadExpansion();}catch(err){alert(err.message);$("leaderboardOptIn").checked=!$("leaderboardOptIn").checked;}});
+async function renderLeaderboard(rows){const list=$("leaderboardList");if(!rows?.length){list.innerHTML='<p class="muted small">لا يوجد لاعبون مشاركون بعد. فعّل المشاركة الاختيارية للظهور هنا.</p>';return;}list.innerHTML=rows.map((p,i)=>'<div class="leaderboard-row"><b>#'+(i+1)+'</b><span>'+escapeHtml(p.display_name)+'</span><strong>'+p.total_xp+' XP</strong><small>'+p.current_rank+'</small></div>').join("");}
+\nboot();
