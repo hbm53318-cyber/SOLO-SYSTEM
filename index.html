@@ -81,10 +81,19 @@
         </aside>
       </div>
       <section class="panel glass history-panel"><div class="panel-head"><div><div class="section-eyebrow">RECENT RECORDS</div><h2>سجل الإنجازات</h2></div></div><div id="historyList" class="history-list"><p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p></div></section>
+      <div class="content-grid extra-systems">
+        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">BOSS MISSIONS</div><h2>التحديات الكبرى</h2></div><button id="addChallengeBtn" class="outline-btn">＋ تحدي جديد</button></div><div id="challengeList" class="quest-list"><p class="muted">حوّل هدفك الكبير لمراحل صغيرة.</p></div></section>
+        <section class="panel glass"><div class="section-eyebrow">SKILL TREE</div><h2>شجرة المهارات</h2><div id="skillTrackList" class="skill-list"></div></section>
+      </div>
+      <div class="content-grid extra-systems">
+        <section class="panel glass"><div class="section-eyebrow">TITLES COLLECTION</div><h2>الألقاب المفتوحة</h2><div id="titleList" class="collection-list"></div></section>
+        <section class="panel glass"><div class="section-eyebrow">PLAYER INVENTORY</div><h2>المقتنيات</h2><div id="inventoryList" class="collection-list"></div></section>
+      </div>
       <footer class="footer-note">SOLO SYSTEM · نظامك، رحلتك، وتقدمك أنت.</footer>
     </section>
   </main>
   <dialog id="questDialog" class="dialog glass"><form id="questForm" method="dialog"><button type="button" class="dialog-close" id="closeQuest">×</button><div class="section-eyebrow">NEW MISSION</div><h2>أضف مهمة</h2><label>اسم المهمة<input id="questTitle" maxlength="100" required placeholder="مثلاً: مراجعة درس لمدة 20 دقيقة"></label><label>التصنيف<select id="questCategory"><option value="study">دراسة</option><option value="movement">حركة ونشاط</option><option value="wellbeing">راحة وروتين</option><option value="skill">مهارة</option><option value="personal">شخصي</option></select></label><label>مستوى المهمة<select id="questDifficulty"><option value="easy">سهل · 10 XP</option><option value="normal">متوسط · 20 XP</option><option value="challenge">تحدي · 35 XP</option></select></label><button class="primary-btn full" type="submit">إضافة المهمة</button><p id="questMessage" class="message"></p></form></dialog>
-  <div id="systemToast" class="system-toast" role="status" aria-live="polite"></div>\n  <script src="./app.js"></script>
+  <div id="systemToast" class="system-toast" role="status" aria-live="polite"></div>\n  <dialog id="challengeDialog" class="dialog glass"><form id="challengeForm" method="dialog"><button type="button" class="dialog-close" id="closeChallenge">×</button><div class="section-eyebrow">BOSS MISSION / LONG TERM</div><h2>تحدي كبير جديد</h2><label>اسم التحدي<input id="challengeTitle" maxlength="100" required placeholder="مثلاً: إنهاء وحدة دراسية"></label><label>وصف التحدي<textarea id="challengeDescription" maxlength="500" rows="3" placeholder="إيه النتيجة اللي عايز توصل لها؟"></textarea></label><label>التصنيف<select id="challengeCategory"><option value="study">دراسة</option><option value="movement">حركة ونشاط</option><option value="skill">مهارة</option><option value="wellbeing">روتين وراحة</option><option value="personal">شخصي</option></select></label><label>مراحل التحدي (كل مرحلة في سطر)<textarea id="challengeSteps" rows="4" placeholder="المرحلة الأولى\nالمرحلة الثانية\nالمرحلة الثالثة"></textarea></label><button class="primary-btn full" type="submit">إنشاء التحدي</button><p id="challengeMessage" class="message"></p></form></dialog>
+  <script src="./app.js"></script>
 </body>
 </html>
