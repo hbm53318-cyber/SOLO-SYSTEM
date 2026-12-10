@@ -1,0 +1,223 @@
+const SUPABASE_URL = "https://harhulwvgdvavpjvyqma.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ipijpYAr5uiKiO0jVbZhow_UekFxbRi";
+const $ = (id) => document.getElementById(id);
+let session = null, profile = null, stats = null, quests = [], completions = [];
+let loginMode = false;
+
+const quotes = [
+  "مش لازم تكون الأسرع؛ المهم تفضل بتتقدم.",
+  "كل إنجاز صغير هو دليل إنك قادر تكمل.",
+  "الراحة جزء من الخطة، مش عكس النجاح.",
+  "ابدأ بالموجود عندك، وطوّر خطوتك مع الوقت.",
+  "مفيش مستوى بيتفتح من غير ما تتعلم من الرحلة."
+];
+
+function localDate() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+}
+function headers(extra={}) {
+  return { apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || SUPABASE_KEY), ...extra };
+}
+async function api(path, options={}) {
+  const res = await fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) throw new Error(data?.message || data?.msg || data?.error_description || "حصلت مشكلة في الاتصال. حاول تاني.");
+  return data;
+}
+function setMessage(id, msg, bad=false) {
+  const el = $(id); if (!el) return;
+  el.textContent = msg; el.style.color = bad ? "#ff9eaa" : "#9de8ff";
+}
+function show(view) {
+  ["authView","onboardingView","dashboardView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
+}
+function setConnected(on) {
+  $("connection").innerHTML = on ? "<i style='background:#5de3b2'></i> متصل بالنظام" : "<i></i> غير متصل";
+}
+function getSession() {
+  try { return JSON.parse(localStorage.getItem("solo_session") || "null"); } catch { return null; }
+}
+function storeSession(value) {
+  session = value;
+  if (value) localStorage.setItem("solo_session", JSON.stringify(value));
+  else localStorage.removeItem("solo_session");
+}
+async function authRequest(path, body) {
+  const res = await fetch(SUPABASE_URL + "/auth/v1/" + path, {
+    method:"POST",
+    headers:{ apikey:SUPABASE_KEY, "Content-Type":"application/json" },
+    body:JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.msg || data.message || data.error_description || "تعذر إتمام العملية.");
+  return data;
+}
+function updateAuthCopy() {
+  $("authTitle").textContent = loginMode ? "مرحبًا بعودتك" : "إنشاء حساب اللاعب";
+  $("authSubtitle").textContent = loginMode ? "سجّل دخولك عشان تكمّل من آخر نقطة." : "ابدأ رحلتك واحفظ تقدمك على حسابك.";
+  $("authSubmit").innerHTML = loginMode ? "تسجيل الدخول <span>←</span>" : "إنشاء حساب <span>←</span>";
+  $("authSwitch").textContent = loginMode ? "ليس لديك حساب؟ إنشاء حساب جديد" : "لديك حساب بالفعل؟ تسجيل الدخول";
+  $("password").autocomplete = loginMode ? "current-password" : "new-password";
+}
+$("authSwitch").addEventListener("click", () => { loginMode = !loginMode; updateAuthCopy(); setMessage("authMessage",""); });
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("authSubmit").disabled = true; setMessage("authMessage","جاري الاتصال بالنظام...");
+  try {
+    const email = $("email").value.trim(), password = $("password").value;
+    const data = loginMode
+      ? await authRequest("token?grant_type=password",{email,password})
+      : await authRequest("signup",{email,password});
+    if (data.access_token) {
+      storeSession(data);
+      await enterPlayer();
+    } else {
+      setMessage("authMessage","تم إنشاء الحساب. لو طلب منك تأكيد البريد، افتح رسالة التأكيد ثم ارجع وسجّل الدخول.");
+      loginMode = true; updateAuthCopy();
+    }
+  } catch(err) { setMessage("authMessage",err.message,true); }
+  finally { $("authSubmit").disabled = false; }
+});
+
+async function enterPlayer() {
+  setConnected(true); $("logoutBtn").classList.remove("hidden");
+  try {
+    const rows = await api("/rest/v1/player_profiles?select=*&limit=1");
+    if (rows?.length) { profile = rows[0]; await loadDashboard(); }
+    else { show("onboardingView"); }
+  } catch(err) {
+    setMessage("authMessage",err.message,true); show("authView");
+  }
+}
+function checkedValues(name) {
+  return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+}
+function defaultMissions(goals, place) {
+  const list = [];
+  if (goals.includes("study")) list.push({title:"جلسة تركيز قصيرة",description:"اختار جزءًا صغيرًا واشتغل عليه بهدوء.",category:"study",difficulty:"easy",xp_reward:10});
+  if (goals.includes("movement")) list.push({title:"حركة خفيفة تناسب يومك",description:"نشاط مريح وآمن حسب وقتك وقدرتك، وخد راحة لو احتجت.",category:"movement",difficulty:"easy",xp_reward:10});
+  if (goals.includes("wellbeing")) list.push({title:"رتّب وقت الراحة",description:"جهّز روتين هادي يساعدك تفصل قبل النوم.",category:"wellbeing",difficulty:"easy",xp_reward:10});
+  if (goals.includes("skill")) list.push({title:"تعلّم حاجة جديدة",description:"خصص وقتًا بسيطًا لمهارة بتحبها.",category:"skill",difficulty:"easy",xp_reward:10});
+  if (goals.includes("creative")) list.push({title:"مهمة إبداعية",description:"اكتب أو ارسم أو اصنع فكرة صغيرة.",category:"personal",difficulty:"easy",xp_reward:10});
+  if (!list.length) list.push({title:"خطوة صغيرة لنفسك",description:"اختار حاجة مفيدة تقدر تنجزها النهارده.",category:"personal",difficulty:"easy",xp_reward:10});
+  return list;
+}
+$("profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.submitter; btn.disabled = true; btn.textContent = "جاري حفظ ملف اللاعب...";
+  try {
+    const goals = checkedValues("goal");
+    const payload = {
+      user_id: session.user.id,
+      display_name: $("displayName").value.trim(),
+      training_place: $("trainingPlace").value,
+      experience_level: $("experience").value,
+      goals: goals.length ? goals : ["consistency"],
+      available_equipment: checkedValues("equipment"),
+      weekly_activity_target: Number($("weeklyTarget").value),
+      updated_at: new Date().toISOString()
+    };
+    await api("/rest/v1/player_profiles?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
+    await api("/rest/v1/player_stats?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({user_id:session.user.id})});
+    const existing = await api("/rest/v1/player_quests?select=id&limit=1");
+    if (!existing.length) {
+      await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(defaultMissions(goals,payload.training_place).map(q=>({...q,user_id:session.user.id})))});
+    }
+    profile = payload; await loadDashboard();
+  } catch(err) { alert(err.message); }
+  finally { btn.disabled = false; btn.textContent = "إنشاء ملف اللاعب وبدء الرحلة ←"; }
+});
+async function loadDashboard() {
+  const [p,s,q,c,h] = await Promise.all([
+    api("/rest/v1/player_profiles?select=*&limit=1"),
+    api("/rest/v1/player_stats?select=*&limit=1"),
+    api("/rest/v1/player_quests?select=*&is_active=eq.true&order=created_at.asc"),
+    api("/rest/v1/quest_completions?select=*&completed_on=eq."+localDate()),
+    api("/rest/v1/quest_completions?select=id,completed_on,xp_awarded,player_quests(title)&order=created_at.desc&limit=8")
+  ]);
+  profile = p[0]; stats = s[0] || {total_xp:0,level:1,current_rank:"E",completed_quests:0,active_days:0};
+  quests = q || []; completions = c || [];
+  renderDashboard(h || []); show("dashboardView"); setConnected(true);
+}
+function renderDashboard(history) {
+  $("playerName").textContent = profile.display_name || "Player";
+  $("rankValue").textContent = stats.current_rank || "E";
+  $("levelValue").textContent = "LV. " + (stats.level || 1);
+  $("xpValue").innerHTML = (stats.total_xp || 0) + ' <small>XP</small>';
+  $("completedValue").textContent = stats.completed_quests || 0;
+  $("activeDaysValue").textContent = stats.active_days || 0;
+  const xp = stats.total_xp || 0, into = xp % 100;
+  $("xpBar").style.width = into + "%";
+  $("xpNext").textContent = (100-into) + " XP للمستوى التالي";
+  const lines = ["كل خطوة صغيرة بتقربك من هدفك.","اختار مهمة واحدة وابدأ بيها.","التوازن والاستمرارية أهم من الضغط على نفسك."];
+  $("dailyLine").textContent = lines[new Date().getDate()%lines.length];
+  $("quoteText").textContent = quotes[new Date().getDate()%quotes.length];
+  const icons = {study:"📚",movement:"⚡",wellbeing:"🌙",skill:"🧠",personal:"✦"};
+  $("questList").innerHTML = quests.length ? quests.map(q=>{
+    const done = completions.some(c=>c.quest_id===q.id);
+    return '<article class="quest-item"><div class="quest-icon">'+(icons[q.category]||"✦")+'</div><div class="quest-info"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.description||"مهمة من اختيارك")+'</small></div><span class="quest-xp">+'+q.xp_reward+' XP</span><button class="complete-btn" data-quest="'+q.id+'" '+(done?'disabled':'')+'>'+(done?'تمت ✓':'إنجاز')+'</button></article>';
+  }).join("") : '<div class="empty-state">مفيش مهام لسه. أضف أول مهمة وابدأ.</div>';
+  document.querySelectorAll("[data-quest]").forEach(btn=>btn.addEventListener("click",()=>completeQuest(btn.dataset.quest,btn)));
+  const place = {home:"البيت",gym:"الجيم",both:"البيت والجيم",not_sure:"لم يحدد"}[profile.training_place] || "غير محدد";
+  const level = {beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم"}[profile.experience_level] || "غير محدد";
+  $("profileSummary").innerHTML = "مكان التدريب: "+place+"<br>الخبرة: "+level+"<br>الهدف الأسبوعي: "+profile.weekly_activity_target+" أيام";
+  $("historyList").innerHTML = history.length ? history.map(x=>'<div class="history-item"><span>'+escapeHtml(x.player_quests?.title || "مهمة مكتملة")+'</span><small>+'+x.xp_awarded+' XP · '+x.completed_on+'</small></div>').join("") : '<p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p>';
+  $("animeToggle").textContent = profile.anime_mode ? "✦ إيقاف وضع الأنمي" : "✦ تفعيل وضع الأنمي";
+  document.body.classList.toggle("anime-mode",!!profile.anime_mode);
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function completeQuest(id,btn) {
+  btn.disabled = true;
+  try {
+    await api("/rest/v1/quest_completions",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,quest_id:id,completed_on:localDate()})});
+    await loadDashboard();
+  } catch(err) { btn.disabled = false; alert(err.message); }
+}
+$("addQuestBtn").addEventListener("click",()=>$("questDialog").showModal());
+$("closeQuest").addEventListener("click",()=>$("questDialog").close());
+$("questForm").addEventListener("submit",async(e)=>{
+  e.preventDefault(); const title=$("questTitle").value.trim(), difficulty=$("questDifficulty").value;
+  const reward={easy:10,normal:20,challenge:35}[difficulty];
+  try {
+    await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,title,description:"مهمة شخصية من اختيارك.",category:$("questCategory").value,difficulty,xp_reward:reward})});
+    $("questDialog").close(); $("questForm").reset(); await loadDashboard();
+  } catch(err) { setMessage("questMessage",err.message,true); }
+});
+$("animeToggle").addEventListener("click",async()=>{
+  if (!session) { document.body.classList.toggle("anime-mode"); return; }
+  const next = !profile.anime_mode;
+  try {
+    await api("/rest/v1/player_profiles?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({anime_mode:next,updated_at:new Date().toISOString()})});
+    profile.anime_mode=next; renderDashboard([]);
+  } catch(err) { alert(err.message); }
+});
+$("editProfileBtn").addEventListener("click",()=>{
+  $("displayName").value=profile.display_name||"";
+  $("trainingPlace").value=profile.training_place||"home";
+  $("experience").value=profile.experience_level||"beginner";
+  $("weeklyTarget").value=String(profile.weekly_activity_target||3);
+  document.querySelectorAll('input[name="goal"]').forEach(x=>x.checked=(profile.goals||[]).includes(x.value));
+  document.querySelectorAll('input[name="equipment"]').forEach(x=>x.checked=(profile.available_equipment||[]).includes(x.value));
+  show("onboardingView");
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  try { if(session?.access_token) await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}}); } catch {}
+  storeSession(null); profile=null; stats=null; $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
+});
+async function boot() {
+  updateAuthCopy();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  session = getSession();
+  if (session?.access_token) {
+    try {
+      const res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      if (res.ok) { session.user = await res.json(); storeSession(session); await enterPlayer(); return; }
+    } catch {}
+    storeSession(null);
+  }
+  show("authView"); setConnected(false);
+}
+boot();
