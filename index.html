@@ -85,6 +85,6 @@
     </section>
   </main>
   <dialog id="questDialog" class="dialog glass"><form id="questForm" method="dialog"><button type="button" class="dialog-close" id="closeQuest">×</button><div class="section-eyebrow">NEW MISSION</div><h2>أضف مهمة</h2><label>اسم المهمة<input id="questTitle" maxlength="100" required placeholder="مثلاً: مراجعة درس لمدة 20 دقيقة"></label><label>التصنيف<select id="questCategory"><option value="study">دراسة</option><option value="movement">حركة ونشاط</option><option value="wellbeing">راحة وروتين</option><option value="skill">مهارة</option><option value="personal">شخصي</option></select></label><label>مستوى المهمة<select id="questDifficulty"><option value="easy">سهل · 10 XP</option><option value="normal">متوسط · 20 XP</option><option value="challenge">تحدي · 35 XP</option></select></label><button class="primary-btn full" type="submit">إضافة المهمة</button><p id="questMessage" class="message"></p></form></dialog>
-  <script src="./app.js"></script>
+  <div id="systemToast" class="system-toast" role="status" aria-live="polite"></div>\n  <script src="./app.js"></script>
 </body>
 </html>
