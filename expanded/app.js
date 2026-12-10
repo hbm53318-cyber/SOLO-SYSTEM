@@ -280,23 +280,36 @@ async function loadExpansion() {
   try {
     let settings=await api("/rest/v1/player_system_settings?select=*&user_id=eq."+session.user.id+"&limit=1");
     if(!settings.length){await api("/rest/v1/player_system_settings",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id})});settings=[{difficulty:"normal",pantry_items:[]}];}
-    $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، "); $("leaderboardOptIn").checked=!!settings[0].leaderboard_opt_in;
+    $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، "); $("leaderboardOptIn").checked=!!settings[0].leaderboard_opt_in; updateQuestRewardLabels();
     await api("/rest/v1/rpc/get_or_create_personal_exam",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
     const openTime=encodeURIComponent(new Date().toISOString());
+    const nowUtc=new Date(); const mondayOffset=(nowUtc.getUTCDay()+6)%7; const weekDate=new Date(Date.UTC(nowUtc.getUTCFullYear(),nowUtc.getUTCMonth(),nowUtc.getUTCDate()-mondayOffset)).toISOString().slice(0,10); const monthDate=new Date(Date.UTC(nowUtc.getUTCFullYear(),nowUtc.getUTCMonth(),1)).toISOString().slice(0,10);
     const [exams,attempts,logs,leaderboard,weeklyBoard,monthlyBoard]=await Promise.all([
       api("/rest/v1/monthly_exams?select=*&is_active=eq.true&starts_at=lte."+openTime+"&order=exam_month.desc&limit=5"),
       api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
       api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8"),
       api("/rest/v1/player_public_leaderboard?select=*&order=total_xp.desc&limit=10"),
-      api("/rest/v1/player_public_leaderboard?select=*&order=weekly_xp.desc&limit=10"),
-      api("/rest/v1/player_public_leaderboard?select=*&order=monthly_xp.desc&limit=10")
+      api("/rest/v1/player_public_leaderboard?select=*&weekly_period=eq."+weekDate+"&order=weekly_xp.desc&limit=10"),
+      api("/rest/v1/player_public_leaderboard?select=*&monthly_period=eq."+monthDate+"&order=monthly_xp.desc&limit=10")
     ]);
     renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);
     renderLeaderboard({total:leaderboard||[],weekly:weeklyBoard||[],monthly:monthlyBoard||[]});
   }catch(err){$("examList").innerHTML='<p class="muted">تعذر تحميل النظام الإضافي: '+escapeHtml(err.message)+'</p>';}
 }
 const difficultyDescriptions={easy:"مهام قصيرة وبداية مريحة.",normal:"توازن بين التحدي والراحة.",hard:"مهام تعلم أعمق ومراحل أطول.",hell:"مسار طويل يتطلب تخطيطًا وصبرًا؛ دون ضغط بدني."};
-$("difficultySelect").addEventListener("change",async()=>{const value=$("difficultySelect").value;try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({difficulty:value,updated_at:new Date().toISOString()})});$("difficultyNote").textContent=difficultyDescriptions[value];showSystemToast("تم تحديث مستوى النظام");}catch(err){$("difficultyNote").textContent=err.message;}});
+
+function updateQuestRewardLabels(){
+ const mode=$("difficultySelect")?.value||"normal";
+ const multiplier={easy:.8,normal:1,hard:1.2,hell:1.4}[mode]||1;
+ const base={easy:10,normal:20,challenge:35};
+ const labels={easy:"سهل",normal:"متوسط",challenge:"تحدي"};
+ document.querySelectorAll("#questDifficulty option").forEach(option=>{
+   const value=option.value;
+   if(base[value]) option.textContent=labels[value]+" · "+Math.min(50,Math.max(5,Math.round(base[value]*multiplier)))+" XP";
+ });
+}
+
+$("difficultySelect").addEventListener("change",async()=>{const value=$("difficultySelect").value;updateQuestRewardLabels();try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({difficulty:value,updated_at:new Date().toISOString()})});$("difficultyNote").textContent=difficultyDescriptions[value];showSystemToast("تم تحديث مستوى النظام");}catch(err){$("difficultyNote").textContent=err.message;}});
 function renderExams(exams,attempts){
   const now=Date.now();
   $("examList").innerHTML=exams.length?exams.map(exam=>{
