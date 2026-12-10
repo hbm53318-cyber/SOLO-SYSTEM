@@ -47,7 +47,10 @@ if (host) {
       new THREE.BoxGeometry(2.0, 2.2, 0.09),
       new THREE.MeshStandardMaterial({ color: 0x1e3154, roughness: 0.9 })
     );
-    wall.material.transparent = true;\n    wall.material.opacity = 0.22;\n    wall.material.depthWrite = false;\n    wall.position.set(0, 1.1, 0.82);
+    wall.material.transparent = true;
+    wall.material.opacity = 0.22;
+    wall.material.depthWrite = false;
+    wall.position.set(0, 1.1, 0.82);
     scene.add(wall);
 
     const avatar = new THREE.Group();
