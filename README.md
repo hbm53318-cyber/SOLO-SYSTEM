@@ -9,7 +9,10 @@ Arabic-first, RTL personal progression PWA with an original anime/RPG-inspired i
 - Custom missions with capped XP rewards and one completion per mission per day.
 - Immersive Anime Mode toggle with a cinematic blue-violet interface and system notifications.
 - PWA manifest, app icon, and offline app-shell caching.
-- Long-term challenge, challenge-step, skill-track, title, cosmetic inventory, and activity-log tables prepared in the database.
+- Long-term challenge board with editable milestones.
+- Skill tree points by focus area, automatically increased by quest completions.
+- Automatic title unlocks at milestone counts and cosmetic inventory unlocks at XP milestones.
+- Activity log and per-player history tables prepared in the database.
 
 ## Backend
 - Supabase project: `SOLO-SYSTEM` in EU West.
