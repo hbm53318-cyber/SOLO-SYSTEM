@@ -35,4 +35,4 @@ See [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) for GitHub Pages and Supabase Auth 
 The legacy release remains available at the repository root. The expanded edition is published separately at:
 `/expanded/`
 
-Expanded modules include five-day global and profile-based monthly exams, server-awarded exam XP, opt-in public XP rankings, difficulty tracks, nutrition logging and pantry-based meal suggestions, and an illustrated movement guide. Camera-based repetition detection and a full 3D motion model are not part of this release yet.
+Expanded modules include five-day global and profile-based monthly exams, server-awarded exam XP, exam-only on-device camera counting for a limited wall-movement task, opt-in lifetime/weekly/monthly XP rankings, difficulty-sensitive mission rewards, pantry-based and general meal ideas, nutrition logs, and an interactive Three.js movement guide. Camera access is requested only when the player reaches the camera task in an active exam; video is not uploaded or stored by the app.
