@@ -315,4 +315,13 @@ loadDashboard=async function(){await originalLoadDashboard();await loadExpansion
 
 $("leaderboardOptIn").addEventListener("change",async()=>{try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({leaderboard_opt_in:$("leaderboardOptIn").checked,updated_at:new Date().toISOString()})});await loadExpansion();}catch(err){alert(err.message);$("leaderboardOptIn").checked=!$("leaderboardOptIn").checked;}});
 async function renderLeaderboard(rows){const list=$("leaderboardList");if(!rows?.length){list.innerHTML='<p class="muted small">لا يوجد لاعبون مشاركون بعد. فعّل المشاركة الاختيارية للظهور هنا.</p>';return;}list.innerHTML=rows.map((p,i)=>'<div class="leaderboard-row"><b>#'+(i+1)+'</b><span>'+escapeHtml(p.display_name)+'</span><strong>'+p.total_xp+' XP</strong><small>'+p.current_rank+'</small></div>').join("");}
+\n
+$("suggestMealBtn").addEventListener("click",()=>{
+ const items=$("pantryInput").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+ const protein=items.find(x=>/(بيض|فول|عدس|فاصوليا|حمص|جبن|زبادي|لبن|دجاج|فراخ|سمك|تونة)/i.test(x));
+ const staple=items.find(x=>/(عيش|خبز|أرز|مكرونة|بطاطس|شوفان|بلح)/i.test(x));
+ const produce=items.find(x=>/(خيار|طماطم|خضار|جزر|فاكهة|تفاح|موز|برتقال|سلطة)/i.test(x));
+ const parts=[protein,staple,produce].filter(Boolean);
+ $("mealSuggestions").textContent=parts.length>=2?"اقتراح مبدئي: "+parts.join(" + ")+". اختار الكمية المناسبة لشهيتك، وممكن تبدّل أي مكوّن ببديل متاح.": "أضف مكونات متنوعة مثل مصدر بروتين، وخبز أو أرز، وخضار أو فاكهة عشان أقدر أقترح وجبة أبسط.";
+});
 \nboot();
