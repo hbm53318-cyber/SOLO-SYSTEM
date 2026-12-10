@@ -368,6 +368,19 @@ const originalLoadDashboard=loadDashboard;
 loadDashboard=async function(){await originalLoadDashboard();await loadExpansion();};
 
 
+
+$("startMovementCamera").addEventListener("click",async()=>{
+ const exercise=$("movementExercise").value;
+ if(!window.SoloExamCamera){$("movementFeedback").textContent="وحدة الكاميرا لم تكتمل في التحميل. حدّث الصفحة وحاول مرة أخرى.";return;}
+ try{
+  await window.SoloExamCamera.start({exercise,onStop:async reps=>{
+   const result=await api("/rest/v1/rpc/finish_movement_session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_exercise:exercise,p_reps:reps})});
+   const row=Array.isArray(result)?result[0]:result;
+   $("movementFeedback").textContent="انتهت الجلسة: "+(row?.saved_reps??reps)+" تكرار · +" +(row?.xp_awarded??0)+" XP. مجموع نقاط الحركة اليوم: "+(row?.daily_xp??0)+"/20.";
+   await loadDashboard();showSystemToast("تم حفظ جلسة الحركة");
+  }});
+ }catch(err){$("movementFeedback").textContent=err.message||"تعذر تشغيل الكاميرا.";}
+});
 $("leaderboardOptIn").addEventListener("change",async()=>{try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({leaderboard_opt_in:$("leaderboardOptIn").checked,updated_at:new Date().toISOString()})});await loadExpansion();}catch(err){alert(err.message);$("leaderboardOptIn").checked=!$("leaderboardOptIn").checked;}});
 let currentBoard="total";
 const leaderboardCache={total:[],weekly:[],monthly:[]};
