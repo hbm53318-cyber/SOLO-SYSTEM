@@ -1,0 +1,330 @@
+const SUPABASE_URL = "https://harhulwvgdvavpjvyqma.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ipijpYAr5uiKiO0jVbZhow_UekFxbRi";
+const $ = (id) => document.getElementById(id);
+let session = null, profile = null, stats = null, quests = [], completions = [];
+let loginMode = false;
+
+const quotes = [
+  "مش لازم تكون الأسرع؛ المهم تفضل بتتقدم.",
+  "كل إنجاز صغير هو دليل إنك قادر تكمل.",
+  "الراحة جزء من الخطة، مش عكس النجاح.",
+  "ابدأ بالموجود عندك، وطوّر خطوتك مع الوقت.",
+  "مفيش مستوى بيتفتح من غير ما تتعلم من الرحلة."
+];
+
+function localDate() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+}
+function headers(extra={}) {
+  return { apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || SUPABASE_KEY), ...extra };
+}
+async function api(path, options={}) {
+  const res = await fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) throw new Error(data?.message || data?.msg || data?.error_description || "حصلت مشكلة في الاتصال. حاول تاني.");
+  return data;
+}
+function setMessage(id, msg, bad=false) {
+  const el = $(id); if (!el) return;
+  el.textContent = msg; el.style.color = bad ? "#ff9eaa" : "#9de8ff";
+}
+function show(view) {
+  ["authView","onboardingView","dashboardView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
+}
+function showSystemToast(message) {
+  const toast = $("systemToast");
+  if (!toast) return;
+  toast.textContent = "SYSTEM // " + message;
+  toast.classList.add("show");
+  window.clearTimeout(showSystemToast.timer);
+  showSystemToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+}
+function setConnected(on) {
+  $("connection").innerHTML = on ? "<i style='background:#5de3b2'></i> متصل بالنظام" : "<i></i> غير متصل";
+}
+function getSession() {
+  try { return JSON.parse(localStorage.getItem("solo_session") || "null"); } catch { return null; }
+}
+function storeSession(value) {
+  session = value;
+  if (value) localStorage.setItem("solo_session", JSON.stringify(value));
+  else localStorage.removeItem("solo_session");
+}
+async function authRequest(path, body) {
+  const res = await fetch(SUPABASE_URL + "/auth/v1/" + path, {
+    method:"POST",
+    headers:{ apikey:SUPABASE_KEY, "Content-Type":"application/json" },
+    body:JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.msg || data.message || data.error_description || "تعذر إتمام العملية.");
+  return data;
+}
+function updateAuthCopy() {
+  $("authTitle").textContent = loginMode ? "مرحبًا بعودتك" : "إنشاء حساب اللاعب";
+  $("authSubtitle").textContent = loginMode ? "سجّل دخولك عشان تكمّل من آخر نقطة." : "ابدأ رحلتك واحفظ تقدمك على حسابك.";
+  $("authSubmit").innerHTML = loginMode ? "تسجيل الدخول <span>←</span>" : "إنشاء حساب <span>←</span>";
+  $("authSwitch").textContent = loginMode ? "ليس لديك حساب؟ إنشاء حساب جديد" : "لديك حساب بالفعل؟ تسجيل الدخول";
+  $("password").autocomplete = loginMode ? "current-password" : "new-password";
+}
+$("authSwitch").addEventListener("click", () => { loginMode = !loginMode; updateAuthCopy(); setMessage("authMessage",""); });
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("authSubmit").disabled = true; setMessage("authMessage","جاري الاتصال بالنظام...");
+  try {
+    const email = $("email").value.trim(), password = $("password").value;
+    const data = loginMode
+      ? await authRequest("token?grant_type=password",{email,password})
+      : await authRequest("signup",{email,password});
+    if (data.access_token) {
+      storeSession(data);
+      await enterPlayer();
+    } else {
+      setMessage("authMessage","تم إنشاء الحساب. لو طلب منك تأكيد البريد، افتح رسالة التأكيد ثم ارجع وسجّل الدخول.");
+      loginMode = true; updateAuthCopy();
+    }
+  } catch(err) { setMessage("authMessage",err.message,true); }
+  finally { $("authSubmit").disabled = false; }
+});
+
+async function enterPlayer() {
+  setConnected(true); $("logoutBtn").classList.remove("hidden");
+  try {
+    const rows = await api("/rest/v1/player_profiles?select=*&limit=1");
+    if (rows?.length) { profile = rows[0]; await loadDashboard(); }
+    else { show("onboardingView"); }
+  } catch(err) {
+    setMessage("authMessage",err.message,true); show("authView");
+  }
+}
+function checkedValues(name) {
+  return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+}
+function defaultMissions(goals, place) {
+  const list = [];
+  if (goals.includes("study")) list.push({title:"جلسة تركيز قصيرة",description:"اختار جزءًا صغيرًا واشتغل عليه بهدوء.",category:"study",difficulty:"easy",xp_reward:10});
+  if (goals.includes("movement")) list.push({title:"حركة خفيفة تناسب يومك",description:"نشاط مريح وآمن حسب وقتك وقدرتك، وخد راحة لو احتجت.",category:"movement",difficulty:"easy",xp_reward:10});
+  if (goals.includes("wellbeing")) list.push({title:"رتّب وقت الراحة",description:"جهّز روتين هادي يساعدك تفصل قبل النوم.",category:"wellbeing",difficulty:"easy",xp_reward:10});
+  if (goals.includes("skill")) list.push({title:"تعلّم حاجة جديدة",description:"خصص وقتًا بسيطًا لمهارة بتحبها.",category:"skill",difficulty:"easy",xp_reward:10});
+  if (goals.includes("creative")) list.push({title:"مهمة إبداعية",description:"اكتب أو ارسم أو اصنع فكرة صغيرة.",category:"personal",difficulty:"easy",xp_reward:10});
+  if (!list.length) list.push({title:"خطوة صغيرة لنفسك",description:"اختار حاجة مفيدة تقدر تنجزها النهارده.",category:"personal",difficulty:"easy",xp_reward:10});
+  return list;
+}
+$("profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.submitter; btn.disabled = true; btn.textContent = "جاري حفظ ملف اللاعب...";
+  try {
+    const goals = checkedValues("goal");
+    const payload = {
+      user_id: session.user.id,
+      display_name: $("displayName").value.trim(),
+      training_place: $("trainingPlace").value,
+      experience_level: $("experience").value,
+      goals: goals.length ? goals : ["consistency"],
+      available_equipment: checkedValues("equipment"),
+      weekly_activity_target: Number($("weeklyTarget").value),
+      updated_at: new Date().toISOString()
+    };
+    await api("/rest/v1/player_profiles?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
+    const existing = await api("/rest/v1/player_quests?select=id&limit=1");
+    if (!existing.length) {
+      await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(defaultMissions(goals,payload.training_place).map(q=>({...q,user_id:session.user.id})))});
+    }
+    profile = payload; await loadDashboard();
+  } catch(err) { alert(err.message); }
+  finally { btn.disabled = false; btn.textContent = "إنشاء ملف اللاعب وبدء الرحلة ←"; }
+});
+async function loadDashboard() {
+  const [p,s,q,c,h,ch,steps,skills,titles,inventory] = await Promise.all([
+    api("/rest/v1/player_profiles?select=*&limit=1"),
+    api("/rest/v1/player_stats?select=*&limit=1"),
+    api("/rest/v1/player_quests?select=*&is_active=eq.true&order=created_at.asc"),
+    api("/rest/v1/quest_completions?select=*&completed_on=eq."+localDate()),
+    api("/rest/v1/quest_completions?select=id,completed_on,xp_awarded,player_quests(title)&order=created_at.desc&limit=8"),
+    api("/rest/v1/player_challenges?select=*&status=eq.active&order=created_at.desc"),
+    api("/rest/v1/challenge_steps?select=*&order=created_at.asc"),
+    api("/rest/v1/player_skill_tracks?select=*"),
+    api("/rest/v1/player_titles?select=*&order=unlocked_at.desc"),
+    api("/rest/v1/player_inventory?select=*&order=unlocked_at.desc")
+  ]);
+  profile = p[0]; stats = s[0] || {total_xp:0,level:1,current_rank:"E",completed_quests:0,active_days:0};
+  quests = q || []; completions = c || [];
+  renderDashboard(h || [], ch || [], steps || [], skills || [], titles || [], inventory || []);
+  show("dashboardView"); setConnected(true);
+}
+function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[], inventory=[]) {
+  $("playerName").textContent = profile.display_name || "Player";
+  $("rankValue").textContent = stats.current_rank || "E";
+  $("levelValue").textContent = "LV. " + (stats.level || 1);
+  $("xpValue").innerHTML = (stats.total_xp || 0) + ' <small>XP</small>';
+  $("completedValue").textContent = stats.completed_quests || 0;
+  $("activeDaysValue").textContent = stats.active_days || 0;
+  const xp = stats.total_xp || 0, into = xp % 100;
+  $("xpBar").style.width = into + "%";
+  $("xpNext").textContent = (100-into) + " XP للمستوى التالي";
+  const lines = ["كل خطوة صغيرة بتقربك من هدفك.","اختار مهمة واحدة وابدأ بيها.","التوازن والاستمرارية أهم من الضغط على نفسك."];
+  $("dailyLine").textContent = lines[new Date().getDate()%lines.length];
+  $("quoteText").textContent = quotes[new Date().getDate()%quotes.length];
+  const icons = {study:"📚",movement:"⚡",wellbeing:"🌙",skill:"🧠",personal:"✦"};
+  $("questList").innerHTML = quests.length ? quests.map(q=>{
+    const done = completions.some(c=>c.quest_id===q.id);
+    return '<article class="quest-item"><div class="quest-icon">'+(icons[q.category]||"✦")+'</div><div class="quest-info"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.description||"مهمة من اختيارك")+'</small></div><span class="quest-xp">+'+q.xp_reward+' XP</span><button class="complete-btn" data-quest="'+q.id+'" '+(done?'disabled':'')+'>'+(done?'تمت ✓':'إنجاز')+'</button></article>';
+  }).join("") : '<div class="empty-state">مفيش مهام لسه. أضف أول مهمة وابدأ.</div>';
+  document.querySelectorAll("[data-quest]").forEach(btn=>btn.addEventListener("click",()=>completeQuest(btn.dataset.quest,btn)));
+  const place = {home:"البيت",gym:"الجيم",both:"البيت والجيم",not_sure:"لم يحدد"}[profile.training_place] || "غير محدد";
+  const level = {beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم"}[profile.experience_level] || "غير محدد";
+  $("profileSummary").innerHTML = "مكان التدريب: "+place+"<br>الخبرة: "+level+"<br>الهدف الأسبوعي: "+profile.weekly_activity_target+" أيام";
+  $("historyList").innerHTML = history.length ? history.map(x=>'<div class="history-item"><span>'+escapeHtml(x.player_quests?.title || "مهمة مكتملة")+'</span><small>+'+x.xp_awarded+' XP · '+x.completed_on+'</small></div>').join("") : '<p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p>';
+  const trackNames = {study:"المعرفة",movement:"النشاط",focus:"التركيز",creativity:"الإبداع",discipline:"الانضباط"};
+  $("skillTrackList").innerHTML = Object.keys(trackNames).map(code=>{
+    const points = skills.find(x=>x.track_code===code)?.points || 0;
+    return '<div class="skill-row"><span>'+trackNames[code]+'</span><div class="skill-track"><i style="width:'+Math.min(100,points%100)+'%"></i></div><b>'+points+'</b></div>';
+  }).join("");
+  $("challengeList").innerHTML = challenges.length ? challenges.map(ch=>{
+    const ownSteps = steps.filter(x=>x.challenge_id===ch.id);
+    const done = ownSteps.filter(x=>x.is_completed).length;
+    return '<article class="challenge-card"><b>◆ '+escapeHtml(ch.title)+'</b><p>'+escapeHtml(ch.description||"تحدي طويل المدى")+' · '+done+'/'+ownSteps.length+' مراحل</p>'+ownSteps.map(st=>'<label class="step-line"><input type="checkbox" data-step="'+st.id+'" '+(st.is_completed?'checked':'')+'> '+escapeHtml(st.title)+'</label>').join("")+'</article>';
+  }).join("") : '<div class="empty-state">مفيش تحديات كبرى لسه. اختار هدفًا وقسّمه لمراحل.</div>';
+  document.querySelectorAll("[data-step]").forEach(box=>box.addEventListener("change",()=>toggleChallengeStep(box.dataset.step,box.checked)));
+  $("titleList").innerHTML = titles.length ? titles.map(x=>'<span class="collection-chip">✦ '+escapeHtml(x.title_name)+'<small>'+escapeHtml(x.description||"لقب مفتوح")+'</small></span>').join("") : '<span class="muted small">الألقاب هتتفتح مع إنجازاتك.</span>';
+  $("inventoryList").innerHTML = inventory.length ? inventory.map(x=>'<span class="collection-chip">◈ '+escapeHtml(x.item_name)+'<small>'+escapeHtml(x.item_type)+'</small></span>').join("") : '<span class="muted small">المقتنيات التجميلية هتظهر هنا مع تقدمك.</span>';
+  $("animeToggle").textContent = profile.anime_mode ? "✦ إيقاف وضع الأنمي" : "✦ تفعيل وضع الأنمي";
+  document.body.classList.toggle("anime-mode",!!profile.anime_mode);
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function completeQuest(id,btn) {
+  btn.disabled = true;
+  try {
+    await api("/rest/v1/quest_completions",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,quest_id:id,completed_on:localDate()})});
+    await loadDashboard();
+  } catch(err) { btn.disabled = false; alert(err.message); }
+}
+$("addQuestBtn").addEventListener("click",()=>$("questDialog").showModal());
+$("addChallengeBtn").addEventListener("click",()=>$("challengeDialog").showModal());
+$("closeChallenge").addEventListener("click",()=>$("challengeDialog").close());
+async function toggleChallengeStep(id, checked) {
+  try {
+    await api("/rest/v1/challenge_steps?id=eq."+id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({is_completed:checked,completed_at:checked?new Date().toISOString():null})});
+    const steps = await api("/rest/v1/challenge_steps?select=challenge_id,is_completed");
+    const challengeId = (await api("/rest/v1/challenge_steps?id=eq."+id+"&select=challenge_id"))[0]?.challenge_id;
+    if (challengeId) {
+      const own = steps.filter(x=>x.challenge_id===challengeId);
+      if (own.length && own.every(x=>x.is_completed)) {
+        await api("/rest/v1/player_challenges?id=eq."+challengeId,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({status:"completed",completed_at:new Date().toISOString()})});
+        showSystemToast("تم اجتياز التحدي الكبير");
+      }
+    }
+    await loadDashboard();
+  } catch(err) { alert(err.message); await loadDashboard(); }
+}
+$("challengeForm").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  const title=$("challengeTitle").value.trim();
+  const stepNames=$("challengeSteps").value.split("\\n").map(x=>x.trim()).filter(Boolean);
+  try {
+    const created=await api("/rest/v1/player_challenges",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({user_id:session.user.id,title,description:$("challengeDescription").value.trim(),category:$("challengeCategory").value})});
+    if (stepNames.length && created?.[0]?.id) {
+      await api("/rest/v1/challenge_steps",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(stepNames.map(name=>({challenge_id:created[0].id,user_id:session.user.id,title:name})))});
+    }
+    $("challengeDialog").close(); $("challengeForm").reset(); await loadDashboard();
+  } catch(err) { setMessage("challengeMessage",err.message,true); }
+});
+$("closeQuest").addEventListener("click",()=>$("questDialog").close());
+$("questForm").addEventListener("submit",async(e)=>{
+  e.preventDefault(); const title=$("questTitle").value.trim(), difficulty=$("questDifficulty").value;
+  const reward={easy:10,normal:20,challenge:35}[difficulty];
+  try {
+    await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,title,description:"مهمة شخصية من اختيارك.",category:$("questCategory").value,difficulty,xp_reward:reward})});
+    $("questDialog").close(); $("questForm").reset(); await loadDashboard();
+  } catch(err) { setMessage("questMessage",err.message,true); }
+});
+$("animeToggle").addEventListener("click",async()=>{
+  if (!session) { document.body.classList.toggle("anime-mode"); return; }
+  const next = !profile.anime_mode;
+  try {
+    await api("/rest/v1/player_profiles?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({anime_mode:next,updated_at:new Date().toISOString()})});
+    profile.anime_mode=next; await loadDashboard(); showSystemToast(next ? "تم تفعيل وضع النظام الغامر" : "تم إيقاف وضع النظام الغامر");
+  } catch(err) { alert(err.message); }
+});
+$("editProfileBtn").addEventListener("click",()=>{
+  $("displayName").value=profile.display_name||"";
+  $("trainingPlace").value=profile.training_place||"home";
+  $("experience").value=profile.experience_level||"beginner";
+  $("weeklyTarget").value=String(profile.weekly_activity_target||3);
+  document.querySelectorAll('input[name="goal"]').forEach(x=>x.checked=(profile.goals||[]).includes(x.value));
+  document.querySelectorAll('input[name="equipment"]').forEach(x=>x.checked=(profile.available_equipment||[]).includes(x.value));
+  show("onboardingView");
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  try { if(session?.access_token) await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}}); } catch {}
+  storeSession(null); profile=null; stats=null; $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
+});
+async function boot() {
+  updateAuthCopy();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  session = getSession();
+  if (session?.access_token) {
+    try {
+      const res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      if (res.ok) { session.user = await res.json(); storeSession(session); await enterPlayer(); return; }
+    } catch {}
+    storeSession(null);
+  }
+  show("authView"); setConnected(false);
+}
+
+async function loadExpansion() {
+  try {
+    let settings=await api("/rest/v1/player_system_settings?select=*&user_id=eq."+session.user.id+"&limit=1");
+    if(!settings.length){await api("/rest/v1/player_system_settings",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id})});settings=[{difficulty:"normal",pantry_items:[]}];}
+    $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، "); $("leaderboardOptIn").checked=!!settings[0].leaderboard_opt_in;
+    await api("/rest/v1/rpc/get_or_create_personal_exam",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    const openTime=encodeURIComponent(new Date().toISOString());
+    const [exams,attempts,logs,leaderboard]=await Promise.all([
+      api("/rest/v1/monthly_exams?select=*&is_active=eq.true&starts_at=lte."+openTime+"&order=exam_month.desc&limit=5"),
+      api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
+      api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8"),
+      api("/rest/v1/player_public_leaderboard?select=*&order=total_xp.desc&limit=10")
+    ]);
+    renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);renderLeaderboard(leaderboard||[]);
+  }catch(err){$("examList").innerHTML='<p class="muted">تعذر تحميل النظام الإضافي: '+escapeHtml(err.message)+'</p>';}
+}
+const difficultyDescriptions={easy:"مهام قصيرة وبداية مريحة.",normal:"توازن بين التحدي والراحة.",hard:"مهام تعلم أعمق ومراحل أطول.",hell:"مسار طويل يتطلب تخطيطًا وصبرًا؛ دون ضغط بدني."};
+$("difficultySelect").addEventListener("change",async()=>{const value=$("difficultySelect").value;try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({difficulty:value,updated_at:new Date().toISOString()})});$("difficultyNote").textContent=difficultyDescriptions[value];showSystemToast("تم تحديث مستوى النظام");}catch(err){$("difficultyNote").textContent=err.message;}});
+function renderExams(exams,attempts){
+  const now=Date.now();
+  $("examList").innerHTML=exams.length?exams.map(exam=>{
+    const attempt=attempts.find(a=>a.exam_id===exam.id),tasks=Array.isArray(exam.tasks)?exam.tasks:[],closed=now>Date.parse(exam.closes_at)||now<Date.parse(exam.starts_at),deadline=new Date(exam.closes_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
+    let out='<article class="exam-card"><b>'+escapeHtml(exam.title)+'</b><p>'+escapeHtml(exam.description)+'</p><small>الموعد النهائي: '+deadline+' · المكافأة: '+exam.xp_reward+' XP</small>';
+    if(attempt?.status==="completed")out+='<p class="exam-done">تم اجتياز الامتحان · +'+attempt.xp_awarded+' XP</p>';
+    else if(closed)out+='<p class="muted">انتهى وقت الامتحان. لن تُمنح مكافأة بعد الإغلاق.</p>';
+    else if(!attempt)out+='<button class="primary-btn full" data-start-exam="'+exam.id+'">ابدأ الامتحان</button>';
+    else{out+='<p class="muted">التقدم: '+attempt.tasks_done+'/'+tasks.length+'</p>';out+=tasks.map((task,index)=>'<label class="exam-task"><input type="checkbox" data-exam="'+exam.id+'" data-index="'+index+'" '+(index<attempt.tasks_done?'checked':'')+(index!==attempt.tasks_done?' disabled':'')+'><span>'+escapeHtml(task.title)+'</span></label>').join("");out+='<button class="outline-btn full" data-submit-exam="'+exam.id+'" '+(attempt.tasks_done<tasks.length?'disabled':'')+'>تسليم الامتحان</button>';}
+    return out+'</article>';
+  }).join(""):'<p class="muted">لا يوجد امتحان منشور حاليًا.</p>';
+  document.querySelectorAll("[data-start-exam]").forEach(btn=>btn.addEventListener("click",async()=>{const exam=exams.find(x=>x.id===btn.dataset.startExam);try{await api("/rest/v1/exam_attempts",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({exam_id:exam.id,user_id:session.user.id,total_tasks:(exam.tasks||[]).length})});await loadExpansion();}catch(err){alert(err.message);}}));
+  document.querySelectorAll("[data-exam]").forEach(box=>box.addEventListener("change",async()=>{const exam=exams.find(x=>x.id===box.dataset.exam),attempt=attempts.find(a=>a.exam_id===exam.id),count=document.querySelectorAll('[data-exam="'+exam.id+'"]:checked').length;try{await api("/rest/v1/exam_attempts?id=eq."+attempt.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({tasks_done:count})});await loadExpansion();}catch(err){alert(err.message);await loadExpansion();}}));
+  document.querySelectorAll("[data-submit-exam]").forEach(btn=>btn.addEventListener("click",async()=>{const attempt=attempts.find(a=>a.exam_id===btn.dataset.submitExam);try{await api("/rest/v1/exam_attempts?id=eq."+attempt.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({status:"completed"})});await loadDashboard();showSystemToast("تم اجتياز الامتحان وإضافة الخبرة");}catch(err){alert(err.message);}}));
+}
+$("savePantryBtn").addEventListener("click",async()=>{const items=$("pantryInput").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).slice(0,40);try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({pantry_items:items,updated_at:new Date().toISOString()})});showSystemToast("تم حفظ الأطعمة المتاحة");}catch(err){alert(err.message);}});
+$("nutritionForm").addEventListener("submit",async e=>{e.preventDefault();const foods=$("mealFoods").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);try{await api("/rest/v1/player_nutrition_logs",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,meal_type:$("mealType").value,foods,note:$("mealNote").value.trim(),water_cups:$("mealType").value==="water"?1:null})});$("nutritionForm").reset();await loadExpansion();showSystemToast("تم تسجيل الوجبة");}catch(err){alert(err.message);}});
+function renderNutrition(logs){const labels={breakfast:"فطار",lunch:"غداء",dinner:"عشاء",snack:"وجبة خفيفة",water:"مياه"};$("nutritionList").innerHTML=logs.length?'<h3>آخر التسجيلات</h3>'+logs.map(x=>'<div class="nutrition-entry"><b>'+labels[x.meal_type]+'</b><span>'+escapeHtml((x.foods||[]).join("، ")||x.note||"تم التسجيل")+'</span><small>'+x.meal_date+'</small></div>').join(""):'<p class="muted small">سجل أول وجبة لبدء المتابعة.</p>';}
+const originalLoadDashboard=loadDashboard;
+loadDashboard=async function(){await originalLoadDashboard();await loadExpansion();};
+
+
+$("leaderboardOptIn").addEventListener("change",async()=>{try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({leaderboard_opt_in:$("leaderboardOptIn").checked,updated_at:new Date().toISOString()})});await loadExpansion();}catch(err){alert(err.message);$("leaderboardOptIn").checked=!$("leaderboardOptIn").checked;}});
+async function renderLeaderboard(rows){const list=$("leaderboardList");if(!rows?.length){list.innerHTML='<p class="muted small">لا يوجد لاعبون مشاركون بعد. فعّل المشاركة الاختيارية للظهور هنا.</p>';return;}list.innerHTML=rows.map((p,i)=>'<div class="leaderboard-row"><b>#'+(i+1)+'</b><span>'+escapeHtml(p.display_name)+'</span><strong>'+p.total_xp+' XP</strong><small>'+p.current_rank+'</small></div>').join("");}
+
+$("suggestMealBtn").addEventListener("click",()=>{
+ const items=$("pantryInput").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+ const protein=items.find(x=>/(بيض|فول|عدس|فاصوليا|حمص|جبن|زبادي|لبن|دجاج|فراخ|سمك|تونة)/i.test(x));
+ const staple=items.find(x=>/(عيش|خبز|أرز|مكرونة|بطاطس|شوفان|بلح)/i.test(x));
+ const produce=items.find(x=>/(خيار|طماطم|خضار|جزر|فاكهة|تفاح|موز|برتقال|سلطة)/i.test(x));
+ const parts=[protein,staple,produce].filter(Boolean);
+ $("mealSuggestions").textContent=parts.length>=2?"اقتراح مبدئي: "+parts.join(" + ")+". اختار الكمية المناسبة لشهيتك، وممكن تبدّل أي مكوّن ببديل متاح.": "أضف مكونات متنوعة مثل مصدر بروتين، وخبز أو أرز، وخضار أو فاكهة عشان أقدر أقترح وجبة أبسط.";
+});
+boot();
