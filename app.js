@@ -281,7 +281,7 @@ async function loadExpansion() {
     let settings=await api("/rest/v1/player_system_settings?select=*&user_id=eq."+session.user.id+"&limit=1");
     if(!settings.length){await api("/rest/v1/player_system_settings",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id})});settings=[{difficulty:"normal",pantry_items:[]}];}
     $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، "); $("leaderboardOptIn").checked=!!settings[0].leaderboard_opt_in;
-    const [exams,attempts,logs]=await Promise.all([
+    const [exams,attempts,logs,leaderboard]=await Promise.all([
       api("/rest/v1/monthly_exams?select=*&is_active=eq.true&order=exam_month.desc&limit=5"),
       api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
       api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8")
