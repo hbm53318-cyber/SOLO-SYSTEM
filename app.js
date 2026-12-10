@@ -275,4 +275,41 @@ async function boot() {
   }
   show("authView"); setConnected(false);
 }
+
+async function loadExpansion() {
+  try {
+    let settings=await api("/rest/v1/player_system_settings?select=*&user_id=eq."+session.user.id+"&limit=1");
+    if(!settings.length){await api("/rest/v1/player_system_settings",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id})});settings=[{difficulty:"normal",pantry_items:[]}];}
+    $("difficultySelect").value=settings[0].difficulty||"normal"; $("pantryInput").value=(settings[0].pantry_items||[]).join("، ");
+    const [exams,attempts,logs]=await Promise.all([
+      api("/rest/v1/monthly_exams?select=*&is_active=eq.true&order=exam_month.desc&limit=5"),
+      api("/rest/v1/exam_attempts?select=*&user_id=eq."+session.user.id),
+      api("/rest/v1/player_nutrition_logs?select=*&user_id=eq."+session.user.id+"&order=created_at.desc&limit=8")
+    ]);
+    renderExams(exams||[],attempts||[]);renderNutrition(logs||[]);
+  }catch(err){$("examList").innerHTML='<p class="muted">تعذر تحميل النظام الإضافي: '+escapeHtml(err.message)+'</p>';}
+}
+const difficultyDescriptions={easy:"مهام قصيرة وبداية مريحة.",normal:"توازن بين التحدي والراحة.",hard:"مهام تعلم أعمق ومراحل أطول.",hell:"مسار طويل يتطلب تخطيطًا وصبرًا؛ دون ضغط بدني."};
+$("difficultySelect").addEventListener("change",async()=>{const value=$("difficultySelect").value;try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({difficulty:value,updated_at:new Date().toISOString()})});$("difficultyNote").textContent=difficultyDescriptions[value];showSystemToast("تم تحديث مستوى النظام");}catch(err){$("difficultyNote").textContent=err.message;}});
+function renderExams(exams,attempts){
+  const now=Date.now();
+  $("examList").innerHTML=exams.length?exams.map(exam=>{
+    const attempt=attempts.find(a=>a.exam_id===exam.id),tasks=Array.isArray(exam.tasks)?exam.tasks:[],closed=now>Date.parse(exam.closes_at)||now<Date.parse(exam.starts_at),deadline=new Date(exam.closes_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
+    let out='<article class="exam-card"><b>'+escapeHtml(exam.title)+'</b><p>'+escapeHtml(exam.description)+'</p><small>الموعد النهائي: '+deadline+' · المكافأة: '+exam.xp_reward+' XP</small>';
+    if(attempt?.status==="completed")out+='<p class="exam-done">تم اجتياز الامتحان · +'+attempt.xp_awarded+' XP</p>';
+    else if(closed)out+='<p class="muted">انتهى وقت الامتحان. لن تُمنح مكافأة بعد الإغلاق.</p>';
+    else if(!attempt)out+='<button class="primary-btn full" data-start-exam="'+exam.id+'">ابدأ الامتحان</button>';
+    else{out+='<p class="muted">التقدم: '+attempt.tasks_done+'/'+tasks.length+'</p>';out+=tasks.map((task,index)=>'<label class="exam-task"><input type="checkbox" data-exam="'+exam.id+'" data-index="'+index+'" '+(index<attempt.tasks_done?'checked':'')+'><span>'+escapeHtml(task.title)+'</span></label>').join("");out+='<button class="outline-btn full" data-submit-exam="'+exam.id+'" '+(attempt.tasks_done<tasks.length?'disabled':'')+'>تسليم الامتحان</button>';}
+    return out+'</article>';
+  }).join(""):'<p class="muted">لا يوجد امتحان منشور حاليًا.</p>';
+  document.querySelectorAll("[data-start-exam]").forEach(btn=>btn.addEventListener("click",async()=>{const exam=exams.find(x=>x.id===btn.dataset.startExam);try{await api("/rest/v1/exam_attempts",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({exam_id:exam.id,user_id:session.user.id,total_tasks:(exam.tasks||[]).length})});await loadExpansion();}catch(err){alert(err.message);}}));
+  document.querySelectorAll("[data-exam]").forEach(box=>box.addEventListener("change",async()=>{const exam=exams.find(x=>x.id===box.dataset.exam),attempt=attempts.find(a=>a.exam_id===exam.id),count=document.querySelectorAll('[data-exam="'+exam.id+'"]:checked').length;try{await api("/rest/v1/exam_attempts?id=eq."+attempt.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({tasks_done:count})});await loadExpansion();}catch(err){alert(err.message);await loadExpansion();}}));
+  document.querySelectorAll("[data-submit-exam]").forEach(btn=>btn.addEventListener("click",async()=>{const attempt=attempts.find(a=>a.exam_id===btn.dataset.submitExam);try{await api("/rest/v1/exam_attempts?id=eq."+attempt.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({status:"completed"})});await loadDashboard();showSystemToast("تم اجتياز الامتحان وإضافة الخبرة");}catch(err){alert(err.message);}}));
+}
+$("savePantryBtn").addEventListener("click",async()=>{const items=$("pantryInput").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).slice(0,40);try{await api("/rest/v1/player_system_settings?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({pantry_items:items,updated_at:new Date().toISOString()})});showSystemToast("تم حفظ الأطعمة المتاحة");}catch(err){alert(err.message);}});
+$("nutritionForm").addEventListener("submit",async e=>{e.preventDefault();const foods=$("mealFoods").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);try{await api("/rest/v1/player_nutrition_logs",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,meal_type:$("mealType").value,foods,note:$("mealNote").value.trim(),water_cups:$("mealType").value==="water"?1:null})});$("nutritionForm").reset();await loadExpansion();showSystemToast("تم تسجيل الوجبة");}catch(err){alert(err.message);}});
+function renderNutrition(logs){const labels={breakfast:"فطار",lunch:"غداء",dinner:"عشاء",snack:"وجبة خفيفة",water:"مياه"};$("nutritionList").innerHTML=logs.length?'<h3>آخر التسجيلات</h3>'+logs.map(x=>'<div class="nutrition-entry"><b>'+labels[x.meal_type]+'</b><span>'+escapeHtml((x.foods||[]).join("، ")||x.note||"تم التسجيل")+'</span><small>'+x.meal_date+'</small></div>').join(""):'<p class="muted small">سجل أول وجبة لبدء المتابعة.</p>';}
+const originalLoadDashboard=loadDashboard;
+loadDashboard=async function(){await originalLoadDashboard();await loadExpansion();};
+
 boot();
