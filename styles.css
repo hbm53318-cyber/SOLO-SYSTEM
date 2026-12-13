@@ -242,3 +242,170 @@ body.anime-mode .saved-goal-summary{border-color:#5acfff55}
 
 /* Expanded anime-inspired character paths */
 .goal-template-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.goal-template-card{min-height:104px;position:relative;overflow:hidden}.goal-template-card b{display:block;font-size:24px;color:#86e6ff;text-shadow:0 0 18px #4ccfff88}.goal-template-card strong{display:block;margin-top:3px}.goal-template-card small{display:block;line-height:1.6}.goal-template-card.selected{border-color:#8c8aff;background:linear-gradient(145deg,#1b3153,#171a3b);box-shadow:0 0 22px #6b8cff25}
+
+
+/* SOLO-SYSTEM cinematic game dashboard */
+body.solo-dashboard-live{background:#030711;color:#eef8ff}
+.solo-dashboard-live .topbar{display:none}
+.solo-dashboard-live main{width:min(1500px,100%);max-width:1500px;padding:0 12px}
+.solo-dashboard-live .dashboard{padding:0 0 96px;margin:0}
+.solo-dashboard-live .welcome-row,.solo-dashboard-live .stats-grid,.solo-dashboard-live #animeHero,.solo-dashboard-live .anime-system-nav,.solo-dashboard-live .anime-secret-panel{display:none!important}
+.solo-game-hud{--hud-cyan:#59dfff;--hud-blue:#2775dc;--hud-gold:#ffce72;position:relative;isolation:isolate;max-width:1450px;margin:0 auto 26px;padding:9px 10px 14px;background:radial-gradient(ellipse at 48% 38%,#102d53 0%,#071326 46%,#030711 100%);border:1px solid #4cc8ff77;box-shadow:0 0 30px #1aa9ff25,inset 0 0 42px #1f73ce14;overflow:hidden}
+.solo-game-hud:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;pointer-events:none;background:linear-gradient(#4fbaff22 1px,transparent 1px),linear-gradient(90deg,#4fbaff22 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.solo-game-header{height:55px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:12px;padding:0 8px 8px;border-bottom:1px solid #64d8ff55}
+.solo-user-chip{display:flex;align-items:center;gap:7px;min-width:0}
+.solo-user-emblem{width:38px;height:38px;display:grid;place-items:center;border:1px solid #7feaff;border-radius:50%;background:radial-gradient(circle at 35% 25%,#3b8fcb,#09172e 72%);font-size:13px;font-weight:1000;color:#fff;box-shadow:0 0 14px #36bfff55}
+.solo-user-chip>span:nth-child(2){display:grid;min-width:0;gap:0}
+.solo-user-chip>span:nth-child(2)>b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.solo-user-chip small{font-size:8px;color:#79e4ff;letter-spacing:.8px}
+.solo-user-chip small i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#4df2bc;box-shadow:0 0 7px #4df2bc;margin-inline-end:3px}
+.solo-user-chip>strong{font-size:9px;color:#c5d9ef;margin-inline-start:5px;white-space:nowrap}
+.solo-rank-tag{color:#ffda82!important;font-size:17px!important;text-shadow:0 0 12px #ffcf62}
+.solo-game-brand{text-align:center;display:grid;gap:0;line-height:1}
+.solo-game-brand>b{font-size:clamp(16px,2.5vw,26px);font-weight:1000;font-style:italic;letter-spacing:1.5px;background:linear-gradient(90deg,#e6fbff,#4acbff 48%,#a58cff);background-clip:text;color:transparent;filter:drop-shadow(0 0 7px #38c9ff88)}
+.solo-game-brand>small{font-size:7px;color:#91a9c7;letter-spacing:2px;margin-top:4px}
+.solo-resource-bar{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.solo-resource-bar>span{display:flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #4788b766;border-radius:7px;background:#06162a;color:#e9faff;white-space:nowrap}
+.solo-resource-bar>span>i{font-style:normal;color:#6ae8ff;font-size:12px}
+.solo-resource-bar>span>b{font-size:10px}
+.solo-resource-bar>span>small{font-size:7px;color:#87a8c6}
+.solo-resource-bar>button{width:28px;height:28px;border:1px solid #5ab7e477;border-radius:6px;background:#08172b;color:#c7f2ff;font-size:14px}
+.solo-game-layout{display:grid;grid-template-columns:minmax(132px,19%) minmax(0,1fr) minmax(168px,21%);gap:8px;min-height:385px;margin-top:8px}
+.solo-roster-panel,.solo-info-panel{min-width:0;display:flex;flex-direction:column;gap:8px}
+.solo-roster-panel{padding:7px 6px;background:linear-gradient(180deg,#07162bdf,#040b19e8);border:1px solid #4bb8eb66}
+.solo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 2px 8px;border-bottom:1px solid #4ccaff55;color:#dff8ff}
+.solo-panel-heading>b{font-size:10px}
+.solo-panel-heading>small{font-size:7px;color:#7fc8e7}
+.solo-side-roster{display:grid;gap:6px;overflow:auto;max-height:354px;scrollbar-width:thin;scrollbar-color:#3679ad transparent}
+.solo-side-character{display:grid;grid-template-columns:37px minmax(0,1fr) 15px;align-items:center;gap:5px;text-align:right;padding:5px 4px;border:1px solid #316b9a77;border-radius:7px;background:linear-gradient(110deg,#0c2542,#081326);color:#e6f5ff;min-height:49px}
+.solo-side-character.active{border-color:#ffce72;box-shadow:0 0 13px #ffbf4a55;background:linear-gradient(100deg,#48331b,#14203b)}
+.solo-side-character.locked{opacity:.5;filter:saturate(.55)}
+.solo-character-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid #61d6ff88;border-radius:6px;background:radial-gradient(circle at 35% 30%,#3979a8,#091327 76%);font-size:17px;font-weight:900;color:#d5f7ff;text-shadow:0 0 8px #6bcfff}
+.solo-side-character.active .solo-character-mark{border-color:#ffd27b;color:#ffe4aa}
+.solo-character-label{display:grid;gap:1px;min-width:0}
+.solo-character-label>b{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solo-character-label>small{font-size:7px;color:#83b9d6;line-height:1.35}
+.solo-side-character>em,.solo-side-character>i{font-size:9px;color:#ffdc89;font-style:normal}
+.solo-feature-stage{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:385px;border:1px solid #62cfff99;background:#07182e}
+.solo-stage-art{position:absolute;inset:0;z-index:-2;background-image:url("./solo-hero.svg");background-size:cover;background-position:center 40%;transform:scale(1.015);filter:saturate(1.18)}
+.solo-stage-vignette{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#030a18e8 0%,#030a1848 36%,transparent 60%),linear-gradient(0deg,#030711d9 0%,transparent 46%),linear-gradient(180deg,#05132655,transparent 34%)}
+.solo-stage-topline{position:absolute;top:12px;right:13px;left:13px;display:flex;justify-content:space-between;gap:6px;color:#a9eaff;font-size:8px;letter-spacing:1px;text-shadow:0 1px 4px #000}
+.solo-stage-topline span:last-child{color:#ffda82}
+.solo-stage-copy{position:absolute;right:17px;bottom:17px;max-width:min(52%,280px);text-align:right;text-shadow:0 2px 8px #000}
+.solo-stage-copy>small{font-size:8px;color:#8be6ff;letter-spacing:1.5px}
+.solo-stage-copy h1{font-size:clamp(22px,3vw,38px);line-height:1.2;margin:3px 0;color:#fff;font-weight:1000}
+.solo-stage-copy>p{font-size:10px;color:#d5eaff;margin:0 0 8px}
+.solo-stage-quote{max-width:250px;padding:7px 9px;border-inline-start:2px solid #ffd27a;background:#061326b8;color:#e4efff;font-size:9px;line-height:1.7;backdrop-filter:blur(6px)}
+.solo-start-button{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 13px;border:1px solid #e1b9ff;border-radius:6px 14px 6px 14px;background:linear-gradient(100deg,#742dd8,#3048bb);box-shadow:0 0 22px #a557ff99;color:#fff;font-size:11px;font-weight:900}
+.solo-start-button span{font-size:17px}
+.solo-start-button i{font-style:normal;margin-inline-start:6px}
+.solo-stage-burst{position:absolute;left:12px;bottom:18px;color:#c4efff88;font-size:8px;letter-spacing:3px;line-height:1.6;text-shadow:0 0 10px #3cbfff}
+.solo-stage-burst b{color:#fff;font-size:10px}
+.solo-info-card{padding:10px;border:1px solid #4ba9dc77;background:linear-gradient(150deg,#0c2340e8,#070f20ef);box-shadow:inset 0 0 20px #3cbfff0a;border-radius:8px}
+.solo-info-title{display:flex;align-items:center;justify-content:space-between;color:#9ceaff;font-size:9px;font-weight:900;padding-bottom:6px;border-bottom:1px solid #51c9ff35}
+.solo-info-title>b{color:#ffda7e;font-size:14px}
+.solo-power-card>strong{display:block;font-size:24px;color:#ffd779;text-shadow:0 0 12px #f4b94f55;padding:7px 0 5px}
+.solo-mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.solo-mini-stats span{display:flex;justify-content:space-between;gap:5px;font-size:8px;color:#a9c0d8}
+.solo-mini-stats b{color:#fff}
+.solo-path-bars{display:grid;gap:6px;margin-top:8px}
+.solo-path-row{display:grid;grid-template-columns:40px minmax(0,1fr) 23px;align-items:center;gap:4px;font-size:8px;color:#b8d6e9}
+.solo-path-row>div{height:5px;background:#081326;border-radius:10px;overflow:hidden}
+.solo-path-row>div>i{display:block;height:100%;background:linear-gradient(90deg,#4fd7ff,#f2c86b);box-shadow:0 0 8px #53cfff77}
+.solo-path-row>b{font-size:7px;color:#ffdb8d}
+.solo-mission-card p{font-size:8px;color:#b8cde0;line-height:1.7;min-height:34px;margin:8px 0}
+.solo-mission-card button{width:100%;padding:7px 6px;border:1px solid #6ccfff77;background:#0b2542;color:#b9f0ff;border-radius:5px;font-size:8px}
+.solo-character-strip-wrap{margin-top:8px;padding:7px;border:1px solid #3ca7dd55;background:linear-gradient(90deg,#061328,#0a1930,#061328)}
+.solo-strip-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#e6f8ff;font-size:9px}
+.solo-strip-heading small{color:#81b6d2;font-size:7px}
+.solo-character-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#4bb8e5 transparent;padding:2px 1px 5px}
+.solo-portrait-card{position:relative;display:grid;grid-template-rows:48px auto;gap:4px;flex:0 0 68px;min-width:68px;padding:4px;border:1px solid #3d78a8aa;border-radius:6px;background:linear-gradient(145deg,#122a45,#080f20);color:#e7f7ff;text-align:center}
+.solo-portrait-card.active{border-color:#ffcb6d;box-shadow:0 0 12px #ffbe5255;background:linear-gradient(145deg,#4a3219,#10172a)}
+.solo-portrait-card.locked{opacity:.48;filter:saturate(.5)}
+.solo-portrait-card .solo-character-mark{width:100%;height:48px;border:0;border-radius:4px;font-size:24px;background:radial-gradient(circle at 50% 20%,#3e80b2,#081429 78%)}
+.solo-portrait-card>span:nth-child(2){display:grid;gap:1px;min-width:0;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solo-portrait-card .solo-character-label{display:none}
+.solo-portrait-card:after{content:attr(data-rank);position:absolute;top:3px;left:4px;color:#ffde8e;font-size:8px}
+.solo-portrait-card>em,.solo-portrait-card>i{display:none}
+.solo-game-nav{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px;padding:5px;border-top:1px solid #53caff55;background:linear-gradient(180deg,#071326,#030711)}
+.solo-game-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:1px solid transparent;background:transparent;color:#9bbbd1}
+.solo-game-nav button:hover,.solo-game-nav button:focus-visible{border-color:#63dfff88;background:#0c2540;color:#e9fbff}
+.solo-game-nav button>span{font-size:17px;color:#ffce75;text-shadow:0 0 8px #ffbd57aa;line-height:1.1}
+.solo-game-nav button>b{font-size:8px}
+.solo-dashboard-live .content-grid,.solo-dashboard-live .history-panel{scroll-margin-top:80px}
+.solo-dashboard-live .content-grid:not(.extra-systems),.solo-dashboard-live .extra-systems,.solo-dashboard-live .history-panel{margin-top:14px}
+.solo-target-glow{outline:1px solid #62dfff;box-shadow:0 0 28px #51d6ff44!important;transition:box-shadow .25s}
+@media(max-width:760px){
+ .solo-dashboard-live main{padding:0 5px}
+ .solo-game-hud{padding:5px 5px 10px;margin-bottom:20px}
+ .solo-game-header{height:49px;gap:4px;padding:0 2px 6px}
+ .solo-user-chip{gap:4px}
+ .solo-user-emblem{width:29px;height:29px;font-size:10px}
+ .solo-user-chip>span:nth-child(2)>b{font-size:8px;max-width:66px}
+ .solo-user-chip small{font-size:6px;letter-spacing:0}
+ .solo-user-chip>strong{font-size:7px;margin-inline-start:2px}
+ .solo-rank-tag{font-size:13px!important}
+ .solo-game-brand>b{font-size:15px;letter-spacing:.7px}
+ .solo-game-brand>small{font-size:5px;letter-spacing:1px}
+ .solo-resource-bar{gap:3px}
+ .solo-resource-bar>span{gap:2px;padding:4px}
+ .solo-resource-bar>span>b{font-size:8px}
+ .solo-resource-bar>span>small{font-size:6px}
+ .solo-resource-bar>button{width:23px;height:23px;font-size:11px}
+ .solo-game-layout{grid-template-columns:minmax(76px,20%) minmax(0,1fr) minmax(88px,23%);gap:4px;min-height:300px}
+ .solo-roster-panel{padding:4px 3px}
+ .solo-panel-heading{display:block;padding:2px 1px 5px}
+ .solo-panel-heading>b{font-size:7px}
+ .solo-panel-heading>small{display:block;font-size:6px}
+ .solo-side-roster{gap:4px;max-height:286px}
+ .solo-side-character{grid-template-columns:24px minmax(0,1fr);gap:3px;padding:3px;min-height:40px}
+ .solo-side-character .solo-character-mark{width:24px;height:28px;font-size:12px}
+ .solo-character-label>b{font-size:7px}
+ .solo-character-label>small{font-size:5px}
+ .solo-side-character>em,.solo-side-character>i{display:none}
+ .solo-feature-stage{min-height:300px}
+ .solo-stage-art{background-position:49% center}
+ .solo-stage-copy{right:8px;bottom:10px;max-width:64%}
+ .solo-stage-copy>small{font-size:6px}
+ .solo-stage-copy h1{font-size:clamp(17px,4.5vw,25px)}
+ .solo-stage-copy>p{font-size:7px}
+ .solo-stage-quote{padding:5px 6px;font-size:7px}
+ .solo-start-button{padding:7px 8px;font-size:8px;gap:5px;margin-top:7px}
+ .solo-stage-topline{top:7px;right:7px;left:7px;font-size:6px}
+ .solo-stage-burst{left:5px;bottom:9px;font-size:5px;letter-spacing:1px}
+ .solo-stage-burst b{font-size:6px}
+ .solo-info-panel{gap:4px}
+ .solo-info-card{padding:6px 5px;border-radius:5px}
+ .solo-info-title{font-size:7px;padding-bottom:4px}
+ .solo-info-title>b{font-size:10px}
+ .solo-power-card>strong{font-size:15px;padding:5px 0}
+ .solo-mini-stats{grid-template-columns:1fr;gap:2px}
+ .solo-mini-stats span{font-size:6px}
+ .solo-path-bars{gap:4px;margin-top:5px}
+ .solo-path-row{grid-template-columns:27px minmax(0,1fr) 17px;gap:2px;font-size:6px}
+ .solo-path-row>b{font-size:5px}
+ .solo-mission-card p{font-size:6px;min-height:29px;margin:4px 0}
+ .solo-mission-card button{font-size:6px;padding:5px 2px}
+ .solo-character-strip-wrap{margin-top:4px;padding:5px}
+ .solo-strip-heading{font-size:7px;margin-bottom:4px}
+ .solo-strip-heading small{font-size:6px}
+ .solo-portrait-card{flex-basis:54px;min-width:54px;grid-template-rows:36px auto;padding:3px;gap:3px}
+ .solo-portrait-card .solo-character-mark{height:36px;font-size:18px}
+ .solo-portrait-card>span:nth-child(2){font-size:6px}
+ .solo-game-nav{gap:1px;margin-top:5px;padding:3px}
+ .solo-game-nav button{min-height:42px}
+ .solo-game-nav button>span{font-size:14px}
+ .solo-game-nav button>b{font-size:6px}
+}
+@media(max-width:390px){
+ .solo-game-layout{grid-template-columns:66px minmax(0,1fr) 78px}
+ .solo-user-chip>strong{display:none}
+ .solo-resource-bar>span:nth-child(2){display:none}
+ .solo-info-card{padding:5px 4px}
+ .solo-path-row{grid-template-columns:23px minmax(0,1fr) 15px}
+ .solo-stage-copy{max-width:72%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .solo-feature-stage:after{content:"";position:absolute;inset:-40% -90%;pointer-events:none;background:linear-gradient(110deg,transparent 45%,#b4efff10 50%,transparent 55%);animation:soloSweep 9s linear infinite}
+ @keyframes soloSweep{to{transform:translateX(70%)}}
+}
