@@ -426,3 +426,39 @@ body.solo-dashboard-live{background:#030711;color:#eef8ff}
  .solo-feature-stage{min-height:225px}
  .solo-side-roster{max-height:212px}
 }
+
+/* Refined phone composition and original portrait atlas */
+.solo-character-mark{background-image:url("./solo-portraits.svg")!important;background-size:400% 300%!important;background-repeat:no-repeat!important;background-color:#08152c!important;color:transparent!important;text-shadow:none!important}
+.solo-portrait-card.locked .solo-character-mark,.solo-side-character.locked .solo-character-mark{filter:grayscale(1) brightness(.62)}
+.solo-dashboard-live .solo-game-hud{max-width:1500px}
+@media(max-width:760px){
+ .solo-game-layout{height:300px!important;min-height:300px!important;max-height:300px!important;grid-template-columns:minmax(78px,20%) minmax(0,1fr) minmax(90px,23%)!important;align-items:stretch!important;overflow:hidden}
+ .solo-roster-panel,.solo-info-panel,.solo-feature-stage{height:300px!important;min-height:300px!important;max-height:300px!important;overflow:hidden}
+ .solo-side-roster{max-height:253px!important;overflow-y:auto!important;overflow-x:hidden!important}
+ .solo-side-character{min-height:34px!important;grid-template-columns:29px minmax(0,1fr)!important;padding:3px!important;gap:3px!important}
+ .solo-side-character .solo-character-mark{width:29px!important;height:34px!important}
+ .solo-character-label>b{font-size:7px!important;line-height:1.2}
+ .solo-character-label>small{font-size:5px!important;line-height:1.2}
+ .solo-info-panel{overflow-y:auto!important;scrollbar-width:thin}
+ .solo-info-card{flex:0 0 auto!important}
+ .solo-mission-card p{min-height:22px!important}
+ .solo-feature-stage{position:relative!important}
+ .solo-stage-art{background-size:cover!important;background-position:48% center!important}
+ .solo-stage-copy{max-width:73%!important;right:7px!important;bottom:8px!important}
+ .solo-stage-copy h1{font-size:clamp(16px,4vw,23px)!important}
+ .solo-stage-quote{font-size:6px!important;max-width:100%!important}
+ .solo-start-button{padding:6px 7px!important;font-size:7px!important}
+ .solo-character-strip-wrap{height:88px!important;overflow:hidden!important}
+ .solo-character-strip{height:60px!important;overflow-x:auto!important}
+ .solo-portrait-card{flex-basis:49px!important;min-width:49px!important;grid-template-rows:34px auto!important}
+ .solo-portrait-card .solo-character-mark{height:34px!important}
+ .solo-portrait-card .solo-character-label>b{font-size:6px!important}
+ .solo-game-nav{min-height:48px!important}
+ .solo-game-nav button{min-height:39px!important}
+}
+@media(max-width:390px){
+ .solo-game-layout{height:270px!important;min-height:270px!important;max-height:270px!important;grid-template-columns:66px minmax(0,1fr) 78px!important}
+ .solo-roster-panel,.solo-info-panel,.solo-feature-stage{height:270px!important;min-height:270px!important;max-height:270px!important}
+ .solo-side-roster{max-height:223px!important}
+ .solo-stage-copy{max-width:76%!important}
+}

@@ -657,27 +657,6 @@ boot();
     }
     renderHero();
   }
-  function loadHeroArtwork(){
-    const stages=[...document.querySelectorAll("#soloGameHUD .solo-stage-art")];
-    if(!stages.length) return;
-    if(window.__soloHeroArtwork){
-      stages.forEach(stage=>{stage.style.backgroundImage='url("'+window.__soloHeroArtwork+'")';});
-      return;
-    }
-    if(window.__soloHeroArtworkLoading) return;
-    window.__soloHeroArtworkLoading=true;
-    const files=["./solo-hero-part-1.txt","./solo-hero-part-2.txt","./solo-hero-part-3.txt","./solo-hero-part-4.txt"];
-    Promise.all(files.map(file=>fetch(file).then(response=>{
-      if(!response.ok) throw new Error("تعذر تحميل صورة البطل");
-      return response.text();
-    }))).then(parts=>{
-      const imageUrl="data:image/webp;base64,"+parts.join("").replace(/\\s+/g,"");
-      window.__soloHeroArtwork=imageUrl;
-      document.querySelectorAll("#soloGameHUD .solo-stage-art").forEach(stage=>{
-        stage.style.backgroundImage='url("'+imageUrl+'")';
-      });
-    }).catch(()=>{window.__soloHeroArtworkLoading=false;});
-  }
   function mountGameHUD(){
     const dashboard=$("dashboardView");
     if(!dashboard) return;
@@ -720,7 +699,6 @@ boot();
       }
     }
     renderGameHUD();
-    loadHeroArtwork();
   }
   function renderGameHUD(){
     if(!$("soloGameHUD")) return;
@@ -742,11 +720,19 @@ boot();
     $("soloMentorStyle").textContent=mentor.style;
     $("soloMentorQuote").textContent=mentor.id==="yami"?"القوة الحقيقية تبدأ بالثبات والتحكم، خطوة وراء خطوة.":"كل خطوة ثابتة تفتح لك مستوى جديدًا. خليك مستمر بإيقاع يناسبك.";
     const sorted=[mentor,...characters.filter(c=>c.id!==mentor.id)].slice(0,7);
+    const portraitSlots={
+      jinwoo:[0,0],naruto:[1,0],zoro:[2,0],asta:[3,0],
+      nami:[0,1],kakashi:[1,1],goku:[2,1],vegeta:[3,1],
+      luffy:[0,2],mikasa:[1,2],yami:[2,2],noelle:[3,2],
+      tanjiro:[3,0],ichigo:[2,1],cha:[1,2],igris:[2,2],
+      beru:[3,2],thomas:[2,0],jiraiya:[0,1],unknown:[3,2]
+    };
     const renderCard=(c,compact=false)=>{
       const isOpen=open.some(x=>x.id===c.id),isSelected=mentor.id===c.id;
-      const mark=c.id==="unknown"&&!isOpen?"?":c.mark;
+      const slot=portraitSlots[c.id]||[0,0];
+      const position=(slot[0]*100/3).toFixed(2)+"% "+(slot[1]*50).toFixed(0)+"%";
       return '<button type="button" class="'+(compact?"solo-portrait-card":"solo-side-character")+(isSelected?" active":"")+(isOpen?"":" locked")+'" data-hud-character="'+c.id+'" '+(isOpen?"":"disabled")+'>'+
-        '<span class="solo-character-mark">'+mark+'</span><span class="solo-character-label"><b>'+escapeHtml(c.name)+'</b><small>'+(isOpen?(isSelected?"المرشد الحالي":c.world):"مغلق · "+c.unlock)+'</small></span>'+
+        '<span class="solo-character-mark" style="background-position:'+position+'"></span><span class="solo-character-label"><b>'+escapeHtml(c.name)+'</b><small>'+(isOpen?(isSelected?"المرشد الحالي":c.world):"مغلق · "+c.unlock)+'</small></span>'+
         (isOpen?'<em>'+(isSelected?"✓":s.rank)+'</em>':'<i>▣</i>')+'</button>';
     };
     $("soloSideRoster").innerHTML=sorted.map(c=>renderCard(c,false)).join("");
