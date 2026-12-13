@@ -115,6 +115,7 @@ const PLAYER_GOAL_ATTRIBUTES = [
 ];
 const PLAYER_GOAL_BALANCED = {speed:3,functional_strength:3,endurance:3,mobility:3,balance:3,focus:3,recovery:2};
 const PLAYER_GOAL_PRESETS = {
+  balanced:{name:"مسار التوازن الشامل",summary:"توزيع متوازن بين الحركة والقوة الوظيفية والتركيز والتعافي",attributes:{...PLAYER_GOAL_BALANCED}},
   goku:{name:"مسار جوكو — القوة الشاملة",summary:"توازن بين الحركة والقوة الوظيفية والتحمل",attributes:{speed:3,functional_strength:4,endurance:4,mobility:3,balance:2,focus:2,recovery:2}},
   zoro:{name:"مسار زورو — التوازن والثبات",summary:"تركيز على التوازن والتناسق والتحمل",attributes:{speed:2,functional_strength:4,endurance:4,mobility:2,balance:3,focus:3,recovery:2}},
   asta:{name:"مسار أستا — الاستمرارية",summary:"تركيز على التحمل والتركيز والتدرج",attributes:{speed:3,functional_strength:3,endurance:5,mobility:2,balance:2,focus:3,recovery:2}},
@@ -355,13 +356,21 @@ $("animeToggle").addEventListener("click",async()=>{
   const next = !document.body.classList.contains("anime-mode");
   if (!session) {
     if (window.SoloAnime) window.SoloAnime.applyMode(next);
+    else document.body.classList.toggle("anime-mode",next);
     return;
   }
+  const editingProfile = !$("onboardingView").classList.contains("hidden");
   try {
     await api("/rest/v1/player_profiles?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({anime_mode:next,updated_at:new Date().toISOString()})});
     profile.anime_mode=next;
-    await loadDashboard();
-    if (!next && window.SoloAnime) window.SoloAnime.closeMode();
+    if (editingProfile) {
+      if (window.SoloAnime) window.SoloAnime.applyMode(next);
+      else document.body.classList.toggle("anime-mode",next);
+      $("animeToggle").textContent=next?"✦ إيقاف وضع الأنمي":"✦ تفعيل وضع الأنمي";
+    } else {
+      await loadDashboard();
+      if (!next && window.SoloAnime) window.SoloAnime.closeMode();
+    }
     showSystemToast(next ? "تم تفعيل وضع النظام الغامر" : "تم إيقاف وضع النظام الغامر");
   } catch(err) { alert(err.message); }
 });
