@@ -34,6 +34,7 @@ function show(view) {
   ["authView","onboardingView","dashboardView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
 }
 function showSystemToast(message) {
+  if (window.SoloAnime && window.SoloAnime.notify(message)) return;
   const toast = $("systemToast");
   if (!toast) return;
   toast.textContent = "SYSTEM // " + message;
@@ -190,7 +191,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   $("titleList").innerHTML = titles.length ? titles.map(x=>'<span class="collection-chip">✦ '+escapeHtml(x.title_name)+'<small>'+escapeHtml(x.description||"لقب مفتوح")+'</small></span>').join("") : '<span class="muted small">الألقاب هتتفتح مع إنجازاتك.</span>';
   $("inventoryList").innerHTML = inventory.length ? inventory.map(x=>'<span class="collection-chip">◈ '+escapeHtml(x.item_name)+'<small>'+escapeHtml(x.item_type)+'</small></span>').join("") : '<span class="muted small">المقتنيات التجميلية هتظهر هنا مع تقدمك.</span>';
   $("animeToggle").textContent = profile.anime_mode ? "✦ إيقاف وضع الأنمي" : "✦ تفعيل وضع الأنمي";
-  document.body.classList.toggle("anime-mode",!!profile.anime_mode);
+  if (window.SoloAnime) window.SoloAnime.applyMode(!!profile.anime_mode,{silent:true}); else document.body.classList.toggle("anime-mode",!!profile.anime_mode);
 }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -242,11 +243,17 @@ $("questForm").addEventListener("submit",async(e)=>{
   } catch(err) { setMessage("questMessage",err.message,true); }
 });
 $("animeToggle").addEventListener("click",async()=>{
-  if (!session) { document.body.classList.toggle("anime-mode"); return; }
-  const next = !profile.anime_mode;
+  const next = !document.body.classList.contains("anime-mode");
+  if (!session) {
+    if (window.SoloAnime) window.SoloAnime.applyMode(next);
+    return;
+  }
   try {
     await api("/rest/v1/player_profiles?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({anime_mode:next,updated_at:new Date().toISOString()})});
-    profile.anime_mode=next; await loadDashboard(); showSystemToast(next ? "تم تفعيل وضع النظام الغامر" : "تم إيقاف وضع النظام الغامر");
+    profile.anime_mode=next;
+    await loadDashboard();
+    if (!next && window.SoloAnime) window.SoloAnime.closeMode();
+    showSystemToast(next ? "تم تفعيل وضع النظام الغامر" : "تم إيقاف وضع النظام الغامر");
   } catch(err) { alert(err.message); }
 });
 $("editProfileBtn").addEventListener("click",()=>{
@@ -276,3 +283,344 @@ async function boot() {
   show("authView"); setConnected(false);
 }
 boot();
+
+
+/* SOLO-SYSTEM Anime Mode v2 — visual mode and device-local presentation preferences. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const PREF_PREFIX = "solo_anime_v2_";
+  const rankWeight = {E:0,D:1,C:2,B:3,A:4,S:5,SS:6,SSS:7};
+  const characters = [
+    {id:"jinwoo",name:"سونغ جين وو",world:"Solo Leveling",mark:"影",style:"تطور تدريجي وقيادة هادئة",unlock:"متاح من البداية",open:()=>true},
+    {id:"cha",name:"تشا هاي إن",world:"Solo Leveling",mark:"刃",style:"الدقة والتركيز والتوازن",unlock:"المستوى 5 أو 400 XP",open:s=>s.level>=5||s.xp>=400},
+    {id:"igris",name:"إيغريس",world:"Solo Leveling",mark:"♜",style:"الانضباط والثبات",unlock:"رتبة A و 2,500 XP",open:s=>(rankWeight[s.rank]||0)>=4&&s.xp>=2500},
+    {id:"beru",name:"بيرو",world:"Solo Leveling",mark:"蟻",style:"الحماس والاستمرارية",unlock:"رتبة S و 6,000 XP و 20 إنجازًا",open:s=>(rankWeight[s.rank]||0)>=5&&s.xp>=6000&&s.done>=20},
+    {id:"thomas",name:"توماس أندريه",world:"Solo Leveling",mark:"拳",style:"الثقة والعمل المنظم",unlock:"رتبة S و 4,500 XP",open:s=>(rankWeight[s.rank]||0)>=5&&s.xp>=4500},
+    {id:"zoro",name:"رورونوا زورو",world:"One Piece",mark:"三",style:"الالتزام وتقسيم الهدف",unlock:"المستوى 8 و 700 XP",open:s=>s.level>=8&&s.xp>=700},
+    {id:"asta",name:"أستا",world:"Black Clover",mark:"黒",style:"المثابرة بعد التعثر",unlock:"رتبة B و 1,200 XP",open:s=>(rankWeight[s.rank]||0)>=3&&s.xp>=1200},
+    {id:"naruto",name:"ناروتو أوزوماكي",world:"Naruto",mark:"忍",style:"الاستمرارية وروح الفريق",unlock:"المستوى 10 و 1,800 XP",open:s=>s.level>=10&&s.xp>=1800},
+    {id:"jiraiya",name:"جيرايا",world:"Naruto",mark:"巻",style:"التعلم والتوجيه",unlock:"المستوى 12 و 15 إنجازًا",open:s=>s.level>=12&&s.done>=15},
+    {id:"kakashi",name:"كاكاشي هاتاكي",world:"Naruto",mark:"雷",style:"التخطيط والتركيز",unlock:"1,500 XP و 10 إنجازات",open:s=>s.xp>=1500&&s.done>=10},
+    {id:"unknown",name:"???",world:"ملف سري",mark:"?",style:"أسلوب مجهول — لم يتم الكشف عنه",unlock:"رتبة SS و 20,000 XP و 100 إنجاز",open:s=>(rankWeight[s.rank]||0)>=6&&s.xp>=20000&&s.done>=100}
+  ];
+  let settings = null;
+  let introPlayed = false;
+  let previousLevel = null;
+  let lastUnlocks = new Set();
+
+  function accountKey(){ return PREF_PREFIX + (session?.user?.id || "guest"); }
+  function defaults(){ return {avatar:"hero",background:"animated",notification:"cinematic",voice:"off",character:"jinwoo"}; }
+  function readSettings(){
+    try { return {...defaults(),...(JSON.parse(localStorage.getItem(accountKey())||"{}"))}; }
+    catch { return defaults(); }
+  }
+  function saveSettings(){
+    try { localStorage.setItem(accountKey(),JSON.stringify(settings)); }
+    catch { /* Device storage may be unavailable; current session still works. */ }
+    renderHero();
+    renderSettings();
+  }
+  function currentStats(){
+    return {
+      xp:Number(stats?.total_xp||0),
+      level:Number(stats?.level||1),
+      rank:String(stats?.current_rank||"E"),
+      done:Number(stats?.completed_quests||0)
+    };
+  }
+  function unlockedCharacters(){
+    const s=currentStats();
+    return characters.filter(c=>c.open(s));
+  }
+  function selectedCharacter(){
+    return characters.find(c=>c.id===settings.character) || characters[0];
+  }
+  function mountHero(){
+    const dashboard=$("dashboardView");
+    if(!dashboard) return;
+    if(!$("animeHero")){
+      const welcome=dashboard.querySelector(".welcome-row");
+      if(!welcome) return;
+      welcome.insertAdjacentHTML("afterend",
+        '<section id="animeHero" class="anime-hero" data-background="animated" data-avatar="hero" aria-label="واجهة نظام الأنمي">'+
+          '<div class="anime-world-grid"></div><div class="anime-world-orb"></div><div class="anime-world-horizon"></div>'+
+          '<div class="anime-hero-copy">'+
+            '<div class="anime-system-label"><i></i> SYSTEM ONLINE / PLAYER AWAKENED</div>'+
+            '<div class="anime-hero-kicker">PLAYER PROFILE</div>'+
+            '<h2 id="animeHeroName">PLAYER</h2>'+
+            '<p id="animeMentorLine">مرشد النظام: سونغ جين وو</p>'+
+            '<div class="anime-hero-metrics"><span><small>LEVEL</small><b id="animeHeroLevel">01</b></span><span><small>RANK</small><b id="animeHeroRank">E</b></span><span><small>EXP</small><b id="animeHeroXP">0 XP</b></span></div>'+
+            '<div class="anime-hero-actions"><button type="button" class="anime-action primary" data-anime-open="characters">اختيار المرشد</button><button type="button" class="anime-action" data-anime-open="settings">إعدادات النظام</button></div>'+
+          '</div>'+
+          '<div class="anime-avatar-stage"><div class="anime-avatar-aura"></div><div class="anime-avatar-rings"></div>'+
+            '<svg class="anime-avatar-figure" viewBox="0 0 260 360" role="img" aria-label="الصورة الرمزية للاعب">'+
+              '<defs><linearGradient id="soloCape" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#a6f1ff"/><stop offset=".48" stop-color="#347bdc"/><stop offset="1" stop-color="#171a47"/></linearGradient><linearGradient id="soloShadow" x1="0" x2="1"><stop offset="0" stop-color="#111728"/><stop offset=".55" stop-color="#050711"/><stop offset="1" stop-color="#283b78"/></linearGradient></defs>'+
+              '<ellipse cx="130" cy="335" rx="75" ry="12" fill="#50cfff" opacity=".18"/>'+
+              '<path class="avatar-cloak" d="M92 112 Q130 82 168 112 L206 318 Q130 350 54 318Z" fill="url(#soloCape)" stroke="#a8f4ff" stroke-opacity=".5" stroke-width="2"/>'+
+              '<path d="M105 114 L130 158 L155 114 L177 320 L130 340 L83 320Z" fill="#080e21" opacity=".88"/>'+
+              '<path d="M91 110 Q68 142 72 194 L45 307 L91 320 L111 168Z" fill="#243b70"/><path d="M169 110 Q192 142 188 194 L215 307 L169 320 L149 168Z" fill="#1a2851"/>'+
+              '<path class="avatar-head" d="M98 54 Q99 16 130 16 Q161 16 162 54 L155 103 Q130 122 105 103Z" fill="#172644" stroke="#88e6ff" stroke-opacity=".7" stroke-width="2"/>'+
+              '<path d="M96 61 Q82 16 118 8 L110 48 L130 20 L139 4 Q180 20 164 66 L150 48 L136 57 L121 42 L105 66Z" fill="#080d1c"/>'+
+              '<path class="avatar-eyes" d="M109 76 L124 80 M136 80 L151 76" stroke="#7eeaff" stroke-width="4" stroke-linecap="round"/>'+
+            '</svg>'+
+            '<div class="anime-avatar-caption" id="animeAvatarCaption">AWAKENED PLAYER</div></div>'+
+        '</section>'+
+        '<nav class="anime-system-nav" aria-label="اختصارات النظام">'+
+          '<button type="button" data-jump="questList"><b>01</b><span>المهام</span></button>'+
+          '<button type="button" data-jump="challengeList"><b>02</b><span>التحديات</span></button>'+
+          '<button type="button" data-jump="skillTrackList"><b>03</b><span>المهارات</span></button>'+
+          '<button type="button" data-anime-open="characters"><b>04</b><span>الشخصيات</span></button>'+
+          '<button type="button" data-anime-open="settings"><b>05</b><span>الإعدادات</span></button>'+
+        '</nav>'+
+        '<section class="anime-secret-panel"><div><small>SEALED ARCHIVES</small><h3>أختام الرتب السرية</h3><p>الأسماء لا تظهر إلا بعد اكتشاف شروطها.</p></div><div id="animeSecretRanks" class="anime-seals"></div></section>'
+      );
+    }
+    if(!$("animeSettings")){
+      document.body.insertAdjacentHTML("beforeend",
+        '<div id="animeSettings" class="anime-settings" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="animeSettingsTitle">'+
+          '<div class="anime-settings-card"><div class="anime-settings-head"><div><small>SYSTEM CONFIGURATION</small><h2 id="animeSettingsTitle">إعدادات وضع الأنمي</h2></div><button type="button" class="anime-close" data-anime-close aria-label="إغلاق">×</button></div>'+
+            '<div class="anime-settings-grid">'+
+              '<section class="anime-setting"><h3>مظهر اللاعب</h3><div class="anime-choice-row"><button type="button" data-pref="avatar" data-value="hero">شخصية كاملة</button><button type="button" data-pref="avatar" data-value="shadow">ظل غامض</button></div></section>'+
+              '<section class="anime-setting"><h3>الخلفية السينمائية</h3><div class="anime-choice-row"><button type="button" data-pref="background" data-value="animated">متحركة</button><button type="button" data-pref="background" data-value="static">ثابتة</button></div></section>'+
+              '<section class="anime-setting"><h3>إشعارات النظام</h3><div class="anime-choice-row"><button type="button" data-pref="notification" data-value="center">نافذة وسط الشاشة</button><button type="button" data-pref="notification" data-value="cinematic">سينمائية مع تعتيم</button></div></section>'+
+              '<section class="anime-setting"><h3>صوت النظام</h3><div class="anime-choice-row"><button type="button" data-pref="voice" data-value="off">صامت</button><button type="button" data-pref="voice" data-value="deep">صوت عميق</button></div><button type="button" class="anime-preview-voice">تجربة الصوت</button><p class="anime-setting-note">الصوت يستخدم محرك النطق المتاح على جهازك؛ الجودة ونوع الصوت يختلفان حسب الجهاز. الوضع الصامت هو الافتراضي.</p></section>'+
+            '</div>'+
+            '<section class="anime-character-section"><div class="anime-settings-head compact"><div><small>MENTOR DATABASE</small><h3>اختر مرشدك</h3></div><span class="anime-counter" id="animeCharacterCount">1 / 11 مفتوح</span></div><div id="animeCharacterRoster" class="anime-character-roster"></div></section>'+
+            '<div class="anime-settings-foot"><span>الإعدادات محفوظة على هذا الجهاز لكل حساب.</span><button type="button" class="anime-action primary" data-anime-close>تم</button></div>'+
+          '</div></div>'+
+        '<div id="animeIntro" class="anime-intro" aria-hidden="true"><div class="intro-grid"></div><div class="intro-core"><span class="intro-kicker">SOLO SYSTEM</span><strong>SYSTEM INITIALIZING</strong><div class="intro-line"><i></i></div><small id="introStatus">جارٍ تحميل بيانات اللاعب...</small></div></div>'+
+        '<div id="animeNotice" class="anime-notice" aria-hidden="true"><div class="notice-frame"><small id="animeNoticeCode">SYSTEM MESSAGE</small><strong id="animeNoticeText"></strong><span class="notice-dismiss">TAP TO CONTINUE</span></div></div>'+
+        '<div id="animeLevelUp" class="anime-level-up" aria-hidden="true"><div class="level-up-core"><small>PLAYER GROWTH DETECTED</small><strong>LEVEL UP</strong><b id="animeNewLevel">LV. 02</b><p>تقدم جديد تم تسجيله في ملف اللاعب.</p><button type="button" class="anime-action primary" data-level-close>متابعة</button></div></div>'
+      );
+      bindSettings();
+      document.querySelectorAll(".dialog").forEach(dialog=>{
+        const form=dialog.querySelector("form");
+        if(form && !dialog.querySelector("[data-expand-dialog]")){
+          form.insertAdjacentHTML("afterbegin",'<button type="button" class="anime-expand" data-expand-dialog aria-label="توسيع النافذة">⤢</button>');
+        }
+      });
+    }
+    renderHero();
+  }
+  function bindSettings(){
+    $("animeSettings").addEventListener("click",event=>{
+      const close=event.target.closest("[data-anime-close]");
+      if(close){closeSettings();return;}
+      const pref=event.target.closest("[data-pref]");
+      if(pref){settings[pref.dataset.pref]=pref.dataset.value;saveSettings();return;}
+      const character=event.target.closest("[data-character]");
+      if(character && !character.disabled){
+        settings.character=character.dataset.character;
+        saveSettings();
+        notify("تم تعيين "+selectedCharacter().name+" مرشدًا للنظام");
+        return;
+      }
+    });
+    $("animeSettings").addEventListener("click",event=>{
+      if(event.target===$("animeSettings")) closeSettings();
+    });
+    document.addEventListener("click",event=>{
+      const opener=event.target.closest("[data-anime-open]");
+      if(opener){opener.dataset.animeOpen==="characters"?openSettings("characters"):openSettings("settings");}
+      const jump=event.target.closest("[data-jump]");
+      if(jump){$(jump.dataset.jump)?.scrollIntoView({behavior:settings.background==="animated"?"smooth":"auto",block:"center"});}
+      const dismiss=event.target.closest("#animeNotice");
+      if(dismiss) closeNotice();
+      if(event.target.closest("[data-level-close]")) closeLevelUp();
+      const expand=event.target.closest("[data-expand-dialog]");
+      if(expand){const dialog=expand.closest("dialog");dialog?.classList.toggle("anime-expanded");expand.textContent=dialog?.classList.contains("anime-expanded")?"⤡":"⤢";}
+    });
+    $("animeSettings").querySelector(".anime-preview-voice").addEventListener("click",()=>{
+      const ok=speak("مرحبًا أيها اللاعب. تم تفعيل معاينة صوت النظام.");
+      if(!ok) notify("لا يوجد محرك صوت عربي متاح على هذا الجهاز؛ يمكنك إبقاء النظام صامتًا.");
+    });
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){closeSettings();closeNotice();closeLevelUp();}
+    });
+  }
+  function applyMode(enabled,options={}){
+    settings=readSettings();
+    document.body.classList.toggle("anime-mode",!!enabled);
+    const button=$("animeToggle");
+    if(button) button.textContent=enabled?"✦ إيقاف وضع الأنمي":"✦ تفعيل وضع الأنمي";
+    if(enabled){
+      mountHero();
+      if(!introPlayed && !options.silent) runIntro();
+      else if(!introPlayed && options.silent && $("dashboardView")?.classList.contains("hidden")===false) runIntro();
+    }else{
+      closeSettings();closeNotice();closeLevelUp();
+    }
+  }
+  function closeMode(){
+    document.body.classList.remove("anime-mode");
+    const button=$("animeToggle");
+    if(button) button.textContent="✦ تفعيل وضع الأنمي";
+    closeSettings();closeNotice();closeLevelUp();
+  }
+  function renderHero(){
+    const hero=$("animeHero");
+    if(!hero || !settings) return;
+    const s=currentStats(), mentor=selectedCharacter(), open=unlockedCharacters();
+    hero.dataset.avatar=settings.avatar;
+    hero.dataset.background=settings.background;
+    $("animeHeroName").textContent=profile?.display_name||"PLAYER";
+    $("animeHeroLevel").textContent=String(s.level).padStart(2,"0");
+    $("animeHeroRank").textContent=s.rank;
+    $("animeHeroXP").textContent=s.xp.toLocaleString("en-US")+" XP";
+    $("animeMentorLine").textContent="مرشد النظام: "+mentor.name+" · "+mentor.style;
+    $("animeAvatarCaption").textContent=settings.avatar==="shadow"?"SHADOW AVATAR":"AWAKENED PLAYER";
+    $("animeCharacterCount").textContent=open.length+" / "+characters.length+" مفتوح";
+    renderSettings();
+    renderSecretRanks(s);
+    if(previousLevel!==null && s.level>previousLevel && document.body.classList.contains("anime-mode")) showLevelUp(s.level);
+    previousLevel=s.level;
+    const unlockedIds=new Set(open.map(c=>c.id));
+    if(lastUnlocks.size){
+      const newlyOpen=characters.find(c=>unlockedIds.has(c.id)&&!lastUnlocks.has(c.id));
+      if(newlyOpen && document.body.classList.contains("anime-mode")) setTimeout(()=>notify("تم فتح مرشد جديد: "+newlyOpen.name),450);
+    }
+    lastUnlocks=unlockedIds;
+  }
+  function renderSettings(){
+    const roster=$("animeCharacterRoster");
+    if(!roster || !settings) return;
+    const openIds=new Set(unlockedCharacters().map(c=>c.id));
+    document.querySelectorAll("[data-pref]").forEach(button=>{
+      const active=settings[button.dataset.pref]===button.dataset.value;
+      button.classList.toggle("selected",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+    roster.innerHTML=characters.map(c=>{
+      const isOpen=openIds.has(c.id),isSelected=settings.character===c.id;
+      const shownName=c.id==="unknown"&&!isOpen?"ملف مجهول":c.name;
+      return '<button type="button" class="anime-character-card '+(isOpen?"":"locked")+' '+(isSelected?"selected":"")+'" data-character="'+c.id+'" '+(isOpen?"":"disabled")+'>'+
+        '<span class="character-portrait '+(isOpen?"":"sealed")+'"><b>'+((c.id==="unknown"&&!isOpen)?"?":c.mark)+'</b><i></i></span>'+
+        '<span class="character-info"><b>'+shownName+'</b><small>'+c.world+'</small><em>'+c.style+'</em>'+
+        '<strong>'+(isOpen?(isSelected?"المرشد الحالي":"متاح للاختيار"):"مغلق · "+c.unlock)+'</strong></span></button>';
+    }).join("");
+  }
+  function renderSecretRanks(s){
+    const el=$("animeSecretRanks");
+    if(!el) return;
+    const seals=[
+      {name:"VEIL",xp:10000,done:60,rank:5},
+      {name:"ECLIPSE",xp:25000,done:160,rank:6},
+      {name:"ORIGIN",xp:50000,done:350,rank:6}
+    ];
+    el.innerHTML=seals.map((seal,index)=>{
+      const open=s.xp>=seal.xp&&s.done>=seal.done&&(rankWeight[s.rank]||0)>=seal.rank;
+      return '<div class="anime-seal '+(open?"revealed":"sealed")+'"><b>'+(open?seal.name:"???")+'</b><small>'+(open?"SEALED RANK DISCOVERED":"ختم سري · "+(index+1))+'</small></div>';
+    }).join("");
+  }
+  function openSettings(section){
+    if(!document.body.classList.contains("anime-mode")) return;
+    mountHero();
+    $("animeSettings").classList.add("open");
+    $("animeSettings").setAttribute("aria-hidden","false");
+    document.body.classList.add("anime-settings-open");
+    $("animeSettings").querySelector(".anime-character-section").scrollIntoView({block:"nearest"});
+    if(section==="settings") $("animeSettings").scrollTop=0;
+  }
+  function closeSettings(){
+    const panel=$("animeSettings");
+    if(!panel) return;
+    panel.classList.remove("open");
+    panel.setAttribute("aria-hidden","true");
+    document.body.classList.remove("anime-settings-open");
+  }
+  function runIntro(){
+    const intro=$("animeIntro");
+    if(!intro) return;
+    introPlayed=true;
+    intro.classList.add("show");
+    intro.setAttribute("aria-hidden","false");
+    const status=$("introStatus");
+    const steps=["جارٍ تحميل بيانات اللاعب...","جارٍ مزامنة المستوى والرتبة...","تم الاتصال. أهلًا بعودتك أيها اللاعب."];
+    let index=0;
+    status.textContent=steps[0];
+    const timer=setInterval(()=>{
+      index++;
+      if(index<steps.length) status.textContent=steps[index];
+      else{
+        clearInterval(timer);
+        intro.classList.add("leaving");
+        setTimeout(()=>{intro.classList.remove("show","leaving");intro.setAttribute("aria-hidden","true");},750);
+      }
+    },650);
+  }
+  function notify(message){
+    if(!document.body.classList.contains("anime-mode")) return false;
+    const notice=$("animeNotice");
+    const text=$("animeNoticeText"),code=$("animeNoticeCode");
+    if(!notice||!text) return false;
+    const value=String(message||"تم تحديث حالة النظام");
+    const tone=/مكافأة|رتبة|فتح|XP|إنجاز/i.test(value)?"gold":/تحذير|انتهى|مفقود|خطأ/i.test(value)?"red":/سرّي|مجهول|نادر/i.test(value)?"violet":"blue";
+    notice.dataset.tone=tone;
+    text.textContent=value;
+    code.textContent="SYSTEM MESSAGE // "+tone.toUpperCase();
+    notice.classList.add("show");
+    notice.setAttribute("aria-hidden","false");
+    if(settings.notification==="cinematic") document.body.classList.add("anime-dimmed");
+    if(settings.voice==="deep") speak(value);
+    if(settings.notification==="cinematic" && navigator.vibrate) navigator.vibrate(35);
+    clearTimeout(notify.timer);
+    notify.timer=setTimeout(closeNotice,4500);
+    return true;
+  }
+  function closeNotice(){
+    const notice=$("animeNotice");
+    if(!notice) return;
+    notice.classList.remove("show");
+    notice.setAttribute("aria-hidden","true");
+    document.body.classList.remove("anime-dimmed");
+  }
+  function showLevelUp(level){
+    const panel=$("animeLevelUp");
+    if(!panel) return;
+    $("animeNewLevel").textContent="LV. "+String(level).padStart(2,"0");
+    panel.classList.add("show");
+    panel.setAttribute("aria-hidden","false");
+    if(settings?.voice==="deep") speak("مبروك. ارتفع مستواك إلى "+level);
+  }
+  function closeLevelUp(){
+    const panel=$("animeLevelUp");
+    if(!panel) return;
+    panel.classList.remove("show");
+    panel.setAttribute("aria-hidden","true");
+  }
+  function speak(message){
+    if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
+    try{
+      window.speechSynthesis.cancel();
+      const utterance=new SpeechSynthesisUtterance(message);
+      const voices=window.speechSynthesis.getVoices();
+      const arabic=voices.find(v=>/^ar([-_]|$)/i.test(v.lang))||voices.find(v=>/arab/i.test(v.lang+" "+v.name));
+      if(!arabic) return false;
+      utterance.voice=arabic;
+      utterance.lang=arabic.lang||"ar";
+      utterance.pitch=0.72;
+      utterance.rate=0.88;
+      utterance.volume=0.8;
+      window.speechSynthesis.speak(utterance);
+      return true;
+    }catch{return false;}
+  }
+  function closeAll(){
+    closeSettings();closeNotice();closeLevelUp();
+    document.body.classList.remove("anime-dimmed","anime-settings-open");
+  }
+
+  document.addEventListener("DOMContentLoaded",()=>{settings=readSettings();});
+  const api={
+    applyMode,
+    closeMode,
+    notify,
+    runIntro,
+    openSettings,
+    closeSettings
+  };
+  window.SoloAnime=api;
+  settings=readSettings();
+  previousLevel=Number(stats?.level||1);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&settings?.voice==="deep")window.speechSynthesis?.cancel();});
+})();
