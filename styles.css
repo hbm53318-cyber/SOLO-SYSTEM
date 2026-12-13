@@ -409,3 +409,5 @@ body.solo-dashboard-live{background:#030711;color:#eef8ff}
  .solo-feature-stage:after{content:"";position:absolute;inset:-40% -90%;pointer-events:none;background:linear-gradient(110deg,transparent 45%,#b4efff10 50%,transparent 55%);animation:soloSweep 9s linear infinite}
  @keyframes soloSweep{to{transform:translateX(70%)}}
 }
+
+.solo-portrait-card .solo-character-label{display:grid;gap:1px;line-height:1.2}.solo-portrait-card .solo-character-label>b{font-size:7px}.solo-portrait-card .solo-character-label>small{display:none}
