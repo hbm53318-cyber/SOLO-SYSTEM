@@ -3,6 +3,7 @@ const SUPABASE_KEY = "sb_publishable_ipijpYAr5uiKiO0jVbZhow_UekFxbRi";
 const $ = (id) => document.getElementById(id);
 let session = null, profile = null, stats = null, quests = [], completions = [];
 let loginMode = false;
+let weeklyCompletions = [];
 
 const quotes = [
   "مش لازم تكون الأسرع؛ المهم تفضل بتتقدم.",
@@ -12,8 +13,178 @@ const quotes = [
   "مفيش مستوى بيتفتح من غير ما تتعلم من الرحلة."
 ];
 
-function localDate() {
-  const d = new Date();
+const MENTOR_RANK_WEIGHT = {E:0,D:1,C:2,B:3,A:4,S:5,SS:6};
+const MENTOR_CHARACTERS = [
+  {
+    id:"jinwoo",name:"سونغ جين وو",world:"SOLO LEVELING",rank:"E",
+    formImage:"../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    mentorImage:"../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    unlockLabel:"متاح من البداية",unlock:s=>true,
+    style:"التدرّج الهادئ وبناء العادات خطوة بخطوة",
+    quote:"مش مطلوب منك تبقى كامل النهارده؛ اختار خطوة واحدة تقدر تكملها.",
+    focus:"التدرج وتنظيم الأولويات",
+    attributes:{speed:3,functional_strength:3,endurance:3,mobility:3,balance:3,focus:4,recovery:3},
+    dailyTask:"اختار مهمة صغيرة مؤجلة، ونفّذ أول خطوة منها بهدوء.",
+    dailyCategory:"personal"
+  },
+  {
+    id:"naruto",name:"ناروتو أوزوماكي",world:"NARUTO",rank:"D",
+    formImage:"../character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    mentorImage:"../character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    unlockLabel:"المستوى 2 و 100 XP",unlock:s=>s.level>=2&&s.xp>=100,
+    style:"الاستمرارية والتعلّم وروح الفريق",
+    quote:"كل محاولة بتعلّمك حاجة جديدة. خليك ثابت، واطلب المساعدة وقت ما تحتاج.",
+    focus:"المعرفة والاستمرارية",
+    attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:3,focus:4,recovery:3},
+    dailyTask:"اشرح معلومة واحدة اتعلمتها النهارده بكلماتك أو في 3 سطور.",
+    dailyCategory:"study"
+  },
+  {
+    id:"goku",name:"سون غوكو",world:"DRAGON BALL",rank:"C",
+    formImage:"../character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
+    mentorImage:"../character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
+    unlockLabel:"المستوى 3 و 250 XP",unlock:s=>s.level>=3&&s.xp>=250,
+    style:"حب التعلّم والتطور المتوازن",
+    quote:"التطور مش سباق مع حد؛ جرّب، تعلّم، وخلي التقدم مناسبًا لظروفك.",
+    focus:"التوازن والتجربة",
+    attributes:{speed:3,functional_strength:3,endurance:3,mobility:3,balance:3,focus:3,recovery:3},
+    dailyTask:"اختار مهارة بتحبها، واتعلم عنها فكرة جديدة واحدة.",
+    dailyCategory:"skill"
+  },
+  {
+    id:"asta",name:"أستا",world:"BLACK CLOVER",rank:"C",
+    formImage:"../character-images/IMG_9cbee220-a5cc-4245-bc86-b907dc9f2e91.jpg",
+    mentorImage:"../character-images/IMG_0802c1df-a8e5-49c5-82cf-abf026e81e5e.jpg",
+    unlockLabel:"المستوى 4 و 350 XP",unlock:s=>s.level>=4&&s.xp>=350,
+    style:"المثابرة وتقسيم الأهداف إلى خطوات",
+    quote:"خلي هدفك واضح وخطوتك صغيرة؛ الاستمرار أذكى من الضغط على نفسك.",
+    focus:"الانضباط والالتزام",
+    attributes:{speed:3,functional_strength:3,endurance:3,mobility:2,balance:3,focus:4,recovery:3},
+    dailyTask:"قسّم مهمة كبيرة إلى خطوتين صغيرتين، وابدأ بالأسهل.",
+    dailyCategory:"personal"
+  },
+  {
+    id:"tanjiro",name:"كامادو تانجيرو",world:"DEMON SLAYER",rank:"B",
+    formImage:"../character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
+    mentorImage:"../character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
+    unlockLabel:"المستوى 5 و 500 XP",unlock:s=>s.level>=5&&s.xp>=500,
+    style:"الهدوء والانتباه والتعلّم المتواصل",
+    quote:"خد وقتك وافهم الخطوة قبل ما تبدأها؛ الهدوء جزء من القوة.",
+    focus:"التركيز والوعي",
+    attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:4,focus:4,recovery:4},
+    dailyTask:"اكتب شيئًا واحدًا تعلمته اليوم وخطوة بسيطة تحب تجربها غدًا.",
+    dailyCategory:"study"
+  },
+  {
+    id:"yami",name:"يامي سوكيهيرو",world:"BLACK CLOVER",rank:"B",
+    formImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
+    mentorImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
+    unlockLabel:"رتبة B و 1,200 XP",unlock:s=>(MENTOR_RANK_WEIGHT[s.rank]||0)>=3&&s.xp>=1200,
+    style:"الثبات والتحكم وتنظيم الأولويات",
+    quote:"اختار أولويتك بوضوح، واشتغل عليها بإيقاع تقدر تحافظ عليه.",
+    focus:"التنظيم والثبات",
+    attributes:{speed:2,functional_strength:3,endurance:3,mobility:3,balance:4,focus:4,recovery:4},
+    dailyTask:"رتّب أولويتين لليوم، واختار واحدة تبدأ بها من غير استعجال.",
+    dailyCategory:"personal"
+  }
+];
+function playerSnapshot(){
+  return {
+    xp:Number(stats?.total_xp||0),
+    level:Number(stats?.level||1),
+    rank:String(stats?.current_rank||"E")
+  };
+}
+function mentorIsUnlocked(mentor,snapshot=playerSnapshot()){
+  return !!mentor && !!mentor.unlock(snapshot);
+}
+function getSelectedMentor(){
+  const wanted=profile?.player_goal?.mentor_id || $("mentorId")?.value || "jinwoo";
+  const mentor=MENTOR_CHARACTERS.find(item=>item.id===wanted);
+  return mentorIsUnlocked(mentor)?mentor:MENTOR_CHARACTERS[0];
+}
+function renderMentorChooser(){
+  const host=$("mentorChooser");
+  const hidden=$("mentorId");
+  if(!host||!hidden)return;
+  const snapshot=playerSnapshot();
+  let selected=hidden.value||profile?.player_goal?.mentor_id||"jinwoo";
+  if(!MENTOR_CHARACTERS.some(item=>item.id===selected&&mentorIsUnlocked(item,snapshot)))selected="jinwoo";
+  hidden.value=selected;
+  host.innerHTML=MENTOR_CHARACTERS.map(mentor=>{
+    const unlocked=mentorIsUnlocked(mentor,snapshot);
+    const chosen=selected===mentor.id;
+    return '<button type="button" class="mentor-choice '+(chosen?'selected ':'')+(unlocked?'':'locked')+'" data-mentor-choice="'+mentor.id+'" '+(unlocked?'':'disabled')+' aria-pressed="'+String(chosen)+'">'+
+      '<span class="mentor-choice-art"><img src="'+mentor.formImage+'" alt="" loading="lazy"></span>'+
+      '<span class="mentor-choice-copy"><b>'+escapeHtml(mentor.name)+'</b><small>'+escapeHtml(mentor.world)+'</small><em>'+(unlocked?(chosen?'المرشد المختار':'متاح للاختيار'):'يفتح عند '+escapeHtml(mentor.unlockLabel))+'</em></span>'+
+      (chosen?'<i class="mentor-choice-check">✓</i>':'')+'</button>';
+  }).join("");
+  const chosenMentor=MENTOR_CHARACTERS.find(item=>item.id===selected)||MENTOR_CHARACTERS[0];
+  $("mentorPickerNote").textContent="اختيارك الحالي: "+chosenMentor.name+" — "+chosenMentor.style+". تقدر تغيّره كل ما تفتح مرشدًا جديدًا.";
+}
+function renderMentorPanel(){
+  const image=$("mentorHeroImage");
+  if(!image)return;
+  const mentor=getSelectedMentor();
+  image.src=mentor.mentorImage;
+  image.alt="صورة المرشد "+mentor.name;
+  $("mentorWorldLabel").textContent=mentor.world;
+  $("mentorHeroName").textContent=mentor.name;
+  $("mentorHeroStyle").textContent=mentor.style;
+  $("mentorQuote").textContent=mentor.quote;
+  $("mentorUnlockStatus").textContent="مرشدك الحالي · "+mentor.focus;
+  $("changeMentorBtn").textContent="تغيير المرشد";
+}
+function renderWeeklyOverview(entries=[]){
+  const daysHost=$("weeklyDays");
+  if(!daysHost)return;
+  const today=new Date();
+  const activeDates=new Set((entries||[]).map(item=>item.completed_on));
+  const days=[];
+  for(let offset=6;offset>=0;offset--){
+    const date=new Date(today);
+    date.setDate(today.getDate()-offset);
+    const key=localDate(date);
+    days.push({key,label:date.toLocaleDateString("ar-EG",{weekday:"short"}),done:activeDates.has(key)});
+  }
+  const activeCount=days.filter(day=>day.done).length;
+  $("weeklySummary").textContent=activeCount+" أيام فيها إنجاز مسجل من آخر 7 أيام.";
+  daysHost.innerHTML=days.map(day=>'<div class="weekly-day '+(day.done?'has-entry':'no-entry')+'"><b>'+day.label+'</b><span>'+(day.done?'إنجاز':'بدون تسجيل')+'</span><small>'+day.key.slice(5)+'</small></div>').join("");
+}
+async function addMentorDailyQuest(){
+  const mentor=getSelectedMentor();
+  const title="تحدي المرشد • "+mentor.name+" • "+localDate();
+  const button=$("mentorDailyChallengeBtn");
+  if(button){button.disabled=true;button.textContent="جاري إضافة التحدي...";}
+  try{
+    const query="/rest/v1/player_quests?select=id&user_id=eq."+session.user.id+"&title=eq."+encodeURIComponent(title)+"&limit=1";
+    const existing=await api(query);
+    if(existing?.length){
+      showSystemToast("تحدي المرشد مضاف بالفعل اليوم");
+      return;
+    }
+    await api("/rest/v1/player_quests",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Prefer":"return=minimal"},
+      body:JSON.stringify({
+        user_id:session.user.id,
+        title,
+        description:mentor.dailyTask,
+        category:mentor.dailyCategory,
+        difficulty:"easy",
+        xp_reward:10
+      })
+    });
+    await loadDashboard();
+    showSystemToast("تمت إضافة تحدي المرشد إلى مهامك");
+  }catch(err){alert(err.message);}
+  finally{
+    if(button){button.disabled=false;button.textContent="أضف تحدي المرشد اليومي · 10 XP";}
+  }
+}
+
+function localDate(date = new Date()) {
+  const d = date;
   return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
 }
 function headers(extra={}) {
@@ -124,6 +295,21 @@ $("profileForm").addEventListener("submit", async (e) => {
       goals: goals.length ? goals : ["consistency"],
       available_equipment: checkedValues("equipment"),
       weekly_activity_target: Number($("weeklyTarget").value),
+      player_goal: (() => {
+        const chosen=MENTOR_CHARACTERS.find(item=>item.id===$("mentorId").value&&mentorIsUnlocked(item))||MENTOR_CHARACTERS[0];
+        const saved=profile?.player_goal&&typeof profile.player_goal==="object"?profile.player_goal:{};
+        const savedAttributes=saved.attributes&&typeof saved.attributes==="object"?saved.attributes:chosen.attributes;
+        return {
+          ...saved,
+          mode:["general","template","custom"].includes(saved.mode)?saved.mode:"template",
+          template:saved.template||chosen.id,
+          name:saved.name||("مسار "+chosen.name),
+          goal_text:saved.goal_text||"تطوير متوازن للمهارات والعادات",
+          attributes:saved.mentor_id?savedAttributes:chosen.attributes,
+          custom_note:saved.custom_note||chosen.focus,
+          mentor_id:chosen.id
+        };
+      })(),
       updated_at: new Date().toISOString()
     };
     await api("/rest/v1/player_profiles?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
@@ -131,12 +317,13 @@ $("profileForm").addEventListener("submit", async (e) => {
     if (!existing.length) {
       await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(defaultMissions(goals,payload.training_place).map(q=>({...q,user_id:session.user.id})))});
     }
-    profile = payload; await loadDashboard();
+    profile = payload; await loadDashboard(); showSystemToast("تم حفظ مرشدك ومسار تطورك");
   } catch(err) { alert(err.message); }
   finally { btn.disabled = false; btn.textContent = "إنشاء ملف اللاعب وبدء الرحلة ←"; }
 });
 async function loadDashboard() {
-  const [p,s,q,c,h,ch,steps,skills,titles,inventory] = await Promise.all([
+  const weekStart=localDate(new Date(Date.now()-6*86400000));
+  const [p,s,q,c,h,ch,steps,skills,titles,inventory,week] = await Promise.all([
     api("/rest/v1/player_profiles?select=*&limit=1"),
     api("/rest/v1/player_stats?select=*&limit=1"),
     api("/rest/v1/player_quests?select=*&is_active=eq.true&order=created_at.asc"),
@@ -146,14 +333,15 @@ async function loadDashboard() {
     api("/rest/v1/challenge_steps?select=*&order=created_at.asc"),
     api("/rest/v1/player_skill_tracks?select=*"),
     api("/rest/v1/player_titles?select=*&order=unlocked_at.desc"),
-    api("/rest/v1/player_inventory?select=*&order=unlocked_at.desc")
+    api("/rest/v1/player_inventory?select=*&order=unlocked_at.desc"),
+    api("/rest/v1/quest_completions?select=completed_on,player_quests(title,category)&completed_on=gte."+weekStart+"&order=completed_on.asc")
   ]);
   profile = p[0]; stats = s[0] || {total_xp:0,level:1,current_rank:"E",completed_quests:0,active_days:0};
-  quests = q || []; completions = c || [];
-  renderDashboard(h || [], ch || [], steps || [], skills || [], titles || [], inventory || []);
+  quests = q || []; completions = c || []; weeklyCompletions = week || [];
+  renderDashboard(h || [], ch || [], steps || [], skills || [], titles || [], inventory || [], weeklyCompletions);
   show("dashboardView"); setConnected(true);
 }
-function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[], inventory=[]) {
+function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[], inventory=[], weekly=weeklyCompletions) {
   $("playerName").textContent = profile.display_name || "Player";
   $("rankValue").textContent = stats.current_rank || "E";
   $("levelValue").textContent = "LV. " + (stats.level || 1);
@@ -166,6 +354,9 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   const lines = ["كل خطوة صغيرة بتقربك من هدفك.","اختار مهمة واحدة وابدأ بيها.","التوازن والاستمرارية أهم من الضغط على نفسك."];
   $("dailyLine").textContent = lines[new Date().getDate()%lines.length];
   $("quoteText").textContent = quotes[new Date().getDate()%quotes.length];
+  renderMentorPanel();
+  renderWeeklyOverview(weekly);
+  renderMentorChooser();
   const icons = {study:"📚",movement:"⚡",wellbeing:"🌙",skill:"🧠",personal:"✦"};
   $("questList").innerHTML = quests.length ? quests.map(q=>{
     const done = completions.some(c=>c.quest_id===q.id);
@@ -176,10 +367,22 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   const level = {beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم"}[profile.experience_level] || "غير محدد";
   $("profileSummary").innerHTML = "مكان التدريب: "+place+"<br>الخبرة: "+level+"<br>الهدف الأسبوعي: "+profile.weekly_activity_target+" أيام";
   $("historyList").innerHTML = history.length ? history.map(x=>'<div class="history-item"><span>'+escapeHtml(x.player_quests?.title || "مهمة مكتملة")+'</span><small>+'+x.xp_awarded+' XP · '+x.completed_on+'</small></div>').join("") : '<p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p>';
-  const trackNames = {study:"المعرفة",movement:"النشاط",focus:"التركيز",creativity:"الإبداع",discipline:"الانضباط"};
+  const trackNames = {
+    study:{name:"المعرفة",ability:"ذاكرة مرتبة"},
+    movement:{name:"الحركة",ability:"تناسق واتزان"},
+    focus:{name:"التركيز",ability:"انتباه ثابت"},
+    creativity:{name:"الإبداع",ability:"حلول جديدة"},
+    discipline:{name:"الانضباط",ability:"تنظيم العادات"}
+  };
+  const thresholds=[0,10,30,60,100];
   $("skillTrackList").innerHTML = Object.keys(trackNames).map(code=>{
-    const points = skills.find(x=>x.track_code===code)?.points || 0;
-    return '<div class="skill-row"><span>'+trackNames[code]+'</span><div class="skill-track"><i style="width:'+Math.min(100,points%100)+'%"></i></div><b>'+points+'</b></div>';
+    const points=Number(skills.find(x=>x.track_code===code)?.points||0);
+    let tier=0;
+    while(tier<thresholds.length-1&&points>=thresholds[tier+1])tier++;
+    const current=thresholds[tier],next=thresholds[Math.min(tier+1,thresholds.length-1)];
+    const progress=tier===thresholds.length-1?100:Math.max(0,Math.min(100,((points-current)/Math.max(1,next-current))*100));
+    const tierNames=["بداية","متقدم خطوة","مستمر","متقن","متميز"];
+    return '<article class="skill-progress-card"><div class="skill-progress-heading"><b>'+trackNames[code].name+'</b><span>المستوى '+(tier+1)+' · '+tierNames[tier]+'</span></div><p>'+trackNames[code].ability+'</p><div class="skill-track"><i style="width:'+progress+'%"></i></div><small>'+points+' نقطة · '+(tier===thresholds.length-1?"أعلى مرحلة مفتوحة": "المرحلة التالية عند "+next+" نقطة")+'</small></article>';
   }).join("");
   $("challengeList").innerHTML = challenges.length ? challenges.map(ch=>{
     const ownSteps = steps.filter(x=>x.challenge_id===ch.id);
@@ -256,14 +459,28 @@ $("editProfileBtn").addEventListener("click",()=>{
   $("weeklyTarget").value=String(profile.weekly_activity_target||3);
   document.querySelectorAll('input[name="goal"]').forEach(x=>x.checked=(profile.goals||[]).includes(x.value));
   document.querySelectorAll('input[name="equipment"]').forEach(x=>x.checked=(profile.available_equipment||[]).includes(x.value));
+  $("mentorId").value=profile.player_goal?.mentor_id||"jinwoo";
+  renderMentorChooser();
   show("onboardingView");
 });
+$("changeMentorBtn").addEventListener("click",()=>{
+  $("editProfileBtn").click();
+  $("mentorChooser")?.scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("mentorChooser").addEventListener("click",event=>{
+  const card=event.target.closest("[data-mentor-choice]");
+  if(!card||card.disabled)return;
+  $("mentorId").value=card.dataset.mentorChoice;
+  renderMentorChooser();
+});
+$("mentorDailyChallengeBtn").addEventListener("click",addMentorDailyQuest);
 $("logoutBtn").addEventListener("click",async()=>{
   try { if(session?.access_token) await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}}); } catch {}
   storeSession(null); profile=null; stats=null; $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
 });
 async function boot() {
   updateAuthCopy();
+  renderMentorChooser();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
   session = getSession();
   if (session?.access_token) {
