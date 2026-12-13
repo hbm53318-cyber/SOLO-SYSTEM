@@ -457,6 +457,7 @@ boot();
     document.body.classList.remove("anime-mode");
     const button=$("animeToggle");
     if(button) button.textContent="✦ تفعيل وضع الأنمي";
+    introPlayed=false;
     closeSettings();closeNotice();closeLevelUp();
   }
   function renderHero(){
