@@ -657,6 +657,27 @@ boot();
     }
     renderHero();
   }
+  function loadHeroArtwork(){
+    const stages=[...document.querySelectorAll("#soloGameHUD .solo-stage-art")];
+    if(!stages.length) return;
+    if(window.__soloHeroArtwork){
+      stages.forEach(stage=>{stage.style.backgroundImage='url("'+window.__soloHeroArtwork+'")';});
+      return;
+    }
+    if(window.__soloHeroArtworkLoading) return;
+    window.__soloHeroArtworkLoading=true;
+    const files=["./solo-hero-part-1.txt","./solo-hero-part-2.txt","./solo-hero-part-3.txt","./solo-hero-part-4.txt"];
+    Promise.all(files.map(file=>fetch(file).then(response=>{
+      if(!response.ok) throw new Error("تعذر تحميل صورة البطل");
+      return response.text();
+    }))).then(parts=>{
+      const imageUrl="data:image/webp;base64,"+parts.join("").replace(/\\s+/g,"");
+      window.__soloHeroArtwork=imageUrl;
+      document.querySelectorAll("#soloGameHUD .solo-stage-art").forEach(stage=>{
+        stage.style.backgroundImage='url("'+imageUrl+'")';
+      });
+    }).catch(()=>{window.__soloHeroArtworkLoading=false;});
+  }
   function mountGameHUD(){
     const dashboard=$("dashboardView");
     if(!dashboard) return;
@@ -699,6 +720,7 @@ boot();
       }
     }
     renderGameHUD();
+    loadHeroArtwork();
   }
   function renderGameHUD(){
     if(!$("soloGameHUD")) return;
