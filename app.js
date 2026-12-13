@@ -137,7 +137,8 @@ const PLAYER_GOAL_PRESETS = {
   tanjiro:{name:"مسار تانجيرو — التنفس والتحمل",summary:"تحمل معتدل وتنفس هادئ وتناسق",attributes:{speed:3,functional_strength:3,endurance:4,mobility:3,balance:4,focus:3,recovery:3}},
   ichigo:{name:"مسار إيتشيجو — الحركة الشاملة",summary:"توازن بين القوة والحركة والتحمل",attributes:{speed:3,functional_strength:4,endurance:3,mobility:3,balance:3,focus:3,recovery:2}},
   vegeta:{name:"مسار فيجيتا — الانضباط والتدرج",summary:"قوة وظيفية وتركيز مع احترام أيام الراحة",attributes:{speed:3,functional_strength:4,endurance:3,mobility:2,balance:3,focus:4,recovery:3}},
-  mikasa:{name:"مسار ميكاسا — التوازن والرشاقة",summary:"توازن ورشاقة وتناسق وتحكم",attributes:{speed:4,functional_strength:3,endurance:3,mobility:3,balance:4,focus:3,recovery:2}}
+  mikasa:{name:"مسار ميكاسا — التوازن والرشاقة",summary:"توازن ورشاقة وتناسق وتحكم",attributes:{speed:4,functional_strength:3,endurance:3,mobility:3,balance:4,focus:3,recovery:2}},
+  yami:{name:"مسار يامي — القوة الوظيفية والثبات",summary:"قوة وظيفية تدريجية وثبات الجذع والتحكم في الحركة مع تعافٍ منتظم",attributes:{speed:2,functional_strength:4,endurance:3,mobility:3,balance:4,focus:3,recovery:3}}
 };
 function defaultPlayerGoal(){
   return {mode:"general",template:"balanced",name:"توازن شامل",goal_text:"",attributes:{...PLAYER_GOAL_BALANCED},custom_note:""};
@@ -264,9 +265,26 @@ function buildTrainingPlan(playerProfile){
   const core=goal.focus>=goal.recovery
     ? "تمرين الطائر والكلب أو Dead Bug · "+reps+" × 5–6 لكل جانب"
     : "ثبات جذع قصير ومريح 10–15 ثانية، أو تنفس هادئ";
+  const pathFocus={
+    yami:"تركيز يامي: ثبات الجذع، تحكم هادئ، وقوة وظيفية تدريجية.",
+    naruto:"تركيز ناروتو: خطوات حركة خفيفة وتناسق واتزان.",
+    luffy:"تركيز لوفي: تنويع حركات الجسم والمرونة والتناسق.",
+    nami:"تركيز نامي: توازن وحركة جانبية لطيفة ومرونة.",
+    jinwoo:"تركيز سونغ جين وو: تقدم تدريجي بين القوة والتحمل.",
+    tanjiro:"تركيز تانجيرو: تنفس هادئ وإيقاع ثابت وتناسق.",
+    zoro:"تركيز زورو: ثبات واتزان وتحكم في وضعية الجسم.",
+    kakashi:"تركيز كاكاشي: تركيز وتناسق وتوازن.",
+    asta:"تركيز أستا: الاستمرارية بإيقاع مريح وتدرج.",
+    ichigo:"تركيز إيتشيجو: تنويع متوازن للحركة والقوة الوظيفية.",
+    vegeta:"تركيز فيجيتا: انضباط في الأداء واحترام التعافي.",
+    mikasa:"تركيز ميكاسا: رشاقة واتزان وتحكم في الحركة.",
+    goku:"تركيز جوكو: تطوير متوازن للقوة والحركة والتحمل.",
+    noelle:"تركيز نويل: ثبات وتناسق وتحكم."
+  };
+  const focusNote=pathFocus[playerProfile?.player_goal?.template]||"تركيز المسار: حركة متوازنة وتحكم مريح.";
   const plan=[
-    {title:"SOLO TRAINING • "+pathName+" — جلسة A",description:"مسار "+pathName+". إحماء سهل 5 دقائق. "+upper+". "+core+". جسر الحوض · "+reps+" × 8. اختم بحركة كتف هادئة. خليك بعيد عن الإجهاد أو الوصول للفشل.",category:"movement",difficulty:"easy",xp_reward:20},
-    {title:"SOLO TRAINING • "+pathName+" — جلسة B",description:"مسار "+pathName+". إحماء سهل 5 دقائق. "+lower+". توازن مع الاستناد لكرسي · مرتان × 10 ثوانٍ لكل جانب. حركة مرونة خفيفة. توقف لو ظهر ألم أو دوخة.",category:"movement",difficulty:"easy",xp_reward:20}
+    {title:"SOLO TRAINING • "+pathName+" — جلسة A",description:focusNote+" إحماء سهل 5 دقائق. "+upper+". "+core+". جسر الحوض · "+reps+" × 8. اختم بحركة كتف هادئة. خليك بعيد عن الإجهاد أو الوصول للفشل.",category:"movement",difficulty:"easy",xp_reward:20},
+    {title:"SOLO TRAINING • "+pathName+" — جلسة B",description:focusNote+" إحماء سهل 5 دقائق. "+lower+". توازن مع الاستناد لكرسي · مرتان × 10 ثوانٍ لكل جانب. حركة مرونة خفيفة. توقف لو ظهر ألم أو دوخة.",category:"movement",difficulty:"easy",xp_reward:20}
   ];
   if(sessions===3) plan.push({
     title:"SOLO TRAINING • "+pathName+" — جلسة C",
