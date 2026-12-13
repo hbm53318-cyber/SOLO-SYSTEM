@@ -657,6 +657,31 @@ boot();
     }
     renderHero();
   }
+  function loadHeroArtwork(){
+    const stages=[...document.querySelectorAll("#soloGameHUD .solo-stage-art")];
+    if(!stages.length) return;
+    if(window.__soloHeroData){
+      stages.forEach(stage=>{stage.style.backgroundImage='url("'+window.__soloHeroData+'")';});
+      return;
+    }
+    if(window.__soloHeroLoad) return;
+    window.__soloHeroLoad=Promise.all([1,2,3,4].map(n=>
+      fetch("./solo-hero-image-"+n+".txt").then(response=>{
+        if(!response.ok) throw new Error("Hero artwork segment unavailable: "+n);
+        return response.text();
+      })
+    )).then(parts=>{
+      const encoded=parts.join("").replace(/\s+/g,"");
+      if(encoded.length<50000 || encoded.slice(0,4)!=="UklG") throw new Error("Invalid hero artwork data");
+      window.__soloHeroData="data:image/webp;base64,"+encoded;
+      document.querySelectorAll("#soloGameHUD .solo-stage-art").forEach(stage=>{
+        stage.style.backgroundImage='url("'+window.__soloHeroData+'")';
+      });
+    }).catch(error=>{
+      console.warn("SOLO-SYSTEM hero artwork load failed",error);
+      window.__soloHeroLoad=null;
+    });
+  }
   function mountGameHUD(){
     const dashboard=$("dashboardView");
     if(!dashboard) return;
@@ -699,6 +724,7 @@ boot();
       }
     }
     renderGameHUD();
+    loadHeroArtwork();
   }
   function renderGameHUD(){
     if(!$("soloGameHUD")) return;
@@ -719,7 +745,7 @@ boot();
     $("soloMentorName").textContent=mentor.name;
     $("soloMentorStyle").textContent=mentor.style;
     $("soloMentorQuote").textContent=mentor.id==="yami"?"القوة الحقيقية تبدأ بالثبات والتحكم، خطوة وراء خطوة.":"كل خطوة ثابتة تفتح لك مستوى جديدًا. خليك مستمر بإيقاع يناسبك.";
-    const sorted=[mentor,...characters.filter(c=>c.id!==mentor.id)].slice(0,7);
+    const sorted=[mentor,...characters.filter(c=>c.id!==mentor.id)].slice(0,6);
     const portraitSlots={
       jinwoo:[0,0],naruto:[1,0],zoro:[2,0],asta:[3,0],
       nami:[0,1],kakashi:[1,1],goku:[2,1],vegeta:[3,1],
@@ -736,7 +762,7 @@ boot();
         (isOpen?'<em>'+(isSelected?"✓":s.rank)+'</em>':'<i>▣</i>')+'</button>';
     };
     $("soloSideRoster").innerHTML=sorted.map(c=>renderCard(c,false)).join("");
-    $("soloBottomRoster").innerHTML=characters.slice(0,14).map(c=>renderCard(c,true)).join("");
+    $("soloBottomRoster").innerHTML=characters.slice(0,11).map(c=>renderCard(c,true)).join("");
     const values=[["القوة",goal.strength],["السرعة",goal.speed],["التحمل",goal.endurance],["التوازن",goal.balance],["المرونة",goal.mobility],["التركيز",goal.focus]];
     $("soloPathBars").innerHTML=values.map(([label,value])=>'<div class="solo-path-row"><span>'+label+'</span><div><i style="width:'+(Math.max(0,Math.min(5,value))*20)+'%"></i></div><b>'+Math.max(0,Math.min(5,value))+'/5</b></div>').join("");
     const activeQuest=quests.find(q=>String(q.title||"").startsWith("SOLO TRAINING"));
