@@ -188,3 +188,42 @@ body.anime-dimmed .topbar{filter:brightness(.5)}
 .anime-hero[data-tier="A"]::before{background:radial-gradient(ellipse at 70% 45%,#6845a788,transparent 35%),linear-gradient(130deg,#100d24,#20163b 55%,#090d1d)}
 .anime-hero[data-tier="S"]::before{background:radial-gradient(ellipse at 70% 45%,#a36e3588,transparent 35%),linear-gradient(130deg,#1a120b,#302313 55%,#0d0c17)}
 .anime-hero[data-tier="SS"]::before{background:radial-gradient(ellipse at 70% 45%,#8e4cbb99,transparent 35%),linear-gradient(130deg,#10091d,#25133e 55%,#080a18)}
+
+
+/* Player goals and Anime-inspired development paths */
+.player-goal-field{border-color:#4f7195!important;background:linear-gradient(140deg,#0d192d,#0a1020)}
+.player-goal-field legend{color:#9deaff;font-weight:900}
+.goal-safe-note{grid-column:1/-1;margin:2px 0 12px;color:#8fa5bf;font-size:10px;line-height:1.8}
+.anime-goal-builder{display:none;margin-top:16px;padding:16px;border:1px solid #60cfe955;border-radius:5px 15px 5px 15px;background:linear-gradient(140deg,#09182d,#0b1022)}
+body.anime-mode .anime-goal-builder{display:block;animation:fadeIn .25s ease}
+.goal-builder-heading{display:flex;align-items:start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.goal-builder-heading b{display:block;color:#e5f9ff;font-size:13px}
+.goal-builder-heading small{display:block;margin-top:4px;color:#8ea8c3;font-size:9px;line-height:1.7}
+.goal-mode-tag{padding:5px 8px;border:1px solid #56c9eb77;color:#8eeaff;font-size:8px;letter-spacing:1px;white-space:nowrap}
+.goal-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.goal-template-card{min-width:0;min-height:92px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #385675;background:linear-gradient(145deg,#0d1d33,#0b1124);color:#d9f4ff;border-radius:4px 12px 4px 12px;text-align:center}
+.goal-template-card>b{font-size:22px;color:#8be9ff;text-shadow:0 0 15px #58c9ff66}
+.goal-template-card strong{font-size:11px}
+.goal-template-card small{font-size:8px;color:#8ca9c2;line-height:1.5}
+.goal-template-card.selected{border-color:#a6efff;box-shadow:0 0 18px #57d9ff29,inset 0 0 18px #57d9ff14;background:linear-gradient(145deg,#123452,#121b35)}
+.goal-template-preview{margin-top:10px;padding:10px 12px;border-inline-start:2px solid #66dcff;background:#0c1a2b;color:#b7eaf7;font-size:10px;line-height:1.8}
+.custom-goal-fields{margin-top:13px;padding:13px;border:1px solid #8a7add55;background:#11142b;border-radius:4px 12px 4px 12px}
+.custom-goal-fields[hidden]{display:none!important}
+.goal-points-header{display:flex;justify-content:space-between;align-items:center;margin:13px 0 7px;color:#d9d4ff;font-size:10px}
+.goal-points-header span{color:#9eafff;font-weight:900}
+.goal-points-header span.over-budget{color:#ff9aa7}
+.goal-attribute-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goal-attribute-grid label{padding:9px;border:1px solid #36476a;background:#0a1124;border-radius:8px;font-size:10px}
+.goal-attribute-grid output{float:left;color:#8deaff;font-weight:900}
+.goal-attribute-grid input[type="range"]{padding:0;margin-top:5px;accent-color:#64d9ff;background:transparent;border:0;box-shadow:none}
+.saved-goal-summary{margin-top:9px;padding-top:9px;border-top:1px solid #ffffff16}
+.saved-goal-summary>b{color:#d7efff}
+.saved-goal-summary>small{display:block;color:#9c8de8;margin-top:3px;font-size:10px}
+.goal-summary-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.goal-summary-chip{font-size:9px;color:#a9dcec;padding:4px 7px;border:1px solid #4ab7d844;background:#0b1b2e;border-radius:5px}
+body.anime-mode .saved-goal-summary{border-color:#5acfff55}
+@media(max-width:560px){
+ .goal-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .goal-attribute-grid{grid-template-columns:1fr}
+ .goal-builder-heading{flex-direction:column}
+}
