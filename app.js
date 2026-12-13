@@ -153,6 +153,7 @@ async function loadDashboard() {
   quests = q || []; completions = c || [];
   renderDashboard(h || [], ch || [], steps || [], skills || [], titles || [], inventory || []);
   show("dashboardView"); setConnected(true);
+  if (profile?.anime_mode && window.SoloAnime) window.SoloAnime.applyMode(true,{silent:false});
 }
 function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[], inventory=[]) {
   $("playerName").textContent = profile.display_name || "Player";
@@ -267,7 +268,7 @@ $("editProfileBtn").addEventListener("click",()=>{
 });
 $("logoutBtn").addEventListener("click",async()=>{
   try { if(session?.access_token) await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}}); } catch {}
-  storeSession(null); profile=null; stats=null; $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
+  storeSession(null); profile=null; stats=null; window.SoloAnime?.closeMode(); $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
 });
 async function boot() {
   updateAuthCopy();
@@ -333,7 +334,8 @@ boot();
     return characters.filter(c=>c.open(s));
   }
   function selectedCharacter(){
-    return characters.find(c=>c.id===settings.character) || characters[0];
+    const choice=characters.find(c=>c.id===settings.character);
+    return choice && choice.open(currentStats()) ? choice : characters[0];
   }
   function mountHero(){
     const dashboard=$("dashboardView");
@@ -621,6 +623,6 @@ boot();
   };
   window.SoloAnime=api;
   settings=readSettings();
-  previousLevel=Number(stats?.level||1);
+  previousLevel=null;
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&settings?.voice==="deep")window.speechSynthesis?.cancel();});
 })();
