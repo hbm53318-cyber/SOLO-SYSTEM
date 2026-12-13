@@ -244,64 +244,92 @@ body.anime-mode .saved-goal-summary{border-color:#5acfff55}
 .goal-template-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.goal-template-card{min-height:104px;position:relative;overflow:hidden}.goal-template-card b{display:block;font-size:24px;color:#86e6ff;text-shadow:0 0 18px #4ccfff88}.goal-template-card strong{display:block;margin-top:3px}.goal-template-card small{display:block;line-height:1.6}.goal-template-card.selected{border-color:#8c8aff;background:linear-gradient(145deg,#1b3153,#171a3b);box-shadow:0 0 22px #6b8cff25}
 
 
-/* SOLO-SYSTEM cinematic game dashboard */
-body.solo-dashboard-live{background:#030711;color:#eef8ff}
-.solo-dashboard-live .topbar{display:none}
-.solo-dashboard-live main{width:min(1500px,100%);max-width:1500px;padding:0 12px}
-.solo-dashboard-live .dashboard{padding:0 0 96px;margin:0}
-.solo-dashboard-live .welcome-row,.solo-dashboard-live .stats-grid,.solo-dashboard-live #animeHero,.solo-dashboard-live .anime-system-nav,.solo-dashboard-live .anime-secret-panel{display:none!important}
-.solo-game-hud{--hud-cyan:#59dfff;--hud-blue:#2775dc;--hud-gold:#ffce72;position:relative;isolation:isolate;max-width:1450px;margin:0 auto 26px;padding:9px 10px 14px;background:radial-gradient(ellipse at 48% 38%,#102d53 0%,#071326 46%,#030711 100%);border:1px solid #4cc8ff77;box-shadow:0 0 30px #1aa9ff25,inset 0 0 42px #1f73ce14;overflow:hidden}
-.solo-game-hud:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;pointer-events:none;background:linear-gradient(#4fbaff22 1px,transparent 1px),linear-gradient(90deg,#4fbaff22 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
-.solo-game-header{height:55px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:12px;padding:0 8px 8px;border-bottom:1px solid #64d8ff55}
+
+/* SOLO-SYSTEM — clean cinematic game HUD */
+body.solo-dashboard-live{background:#020711;color:#edf8ff}
+.solo-dashboard-live .topbar{display:none!important}
+.solo-dashboard-live main{width:min(1500px,100%)!important;max-width:1500px!important;padding:0 12px!important}
+.solo-dashboard-live .dashboard{padding:0 0 40px!important;margin:0!important}
+.solo-dashboard-live .welcome-row,
+.solo-dashboard-live .stats-grid,
+.solo-dashboard-live #animeHero,
+.solo-dashboard-live .anime-system-nav,
+.solo-dashboard-live .anime-secret-panel{display:none!important}
+
+.solo-game-hud{
+ --hud-cyan:#62dcff;--hud-blue:#287bff;--hud-gold:#ffce72;
+ position:relative;isolation:isolate;display:grid;grid-template-rows:58px minmax(410px,1fr) 92px 62px;
+ gap:8px;box-sizing:border-box;width:100%;max-width:1450px;min-width:0;
+ margin:0 auto 24px;padding:9px 10px 12px;overflow:hidden;
+ background:radial-gradient(ellipse at 48% 38%,#102d53 0%,#071326 46%,#030711 100%);
+ border:1px solid #4cc8ff88;box-shadow:0 0 30px #1aa9ff25,inset 0 0 42px #1f73ce14
+}
+.solo-game-hud:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;pointer-events:none;
+ background:linear-gradient(#4fbaff22 1px,transparent 1px),linear-gradient(90deg,#4fbaff22 1px,transparent 1px);
+ background-size:30px 30px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.solo-game-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+ align-items:center;gap:10px;min-width:0;padding:0 8px 7px;border-bottom:1px solid #64d8ff55}
 .solo-user-chip{display:flex;align-items:center;gap:7px;min-width:0}
-.solo-user-emblem{width:38px;height:38px;display:grid;place-items:center;border:1px solid #7feaff;border-radius:50%;background:radial-gradient(circle at 35% 25%,#3b8fcb,#09172e 72%);font-size:13px;font-weight:1000;color:#fff;box-shadow:0 0 14px #36bfff55}
+.solo-user-emblem{flex:none;width:38px;height:38px;display:grid;place-items:center;border:1px solid #7feaff;border-radius:50%;
+ background:radial-gradient(circle at 35% 25%,#3b8fcb,#09172e 72%);font-size:13px;font-weight:1000;color:#fff;box-shadow:0 0 14px #36bfff55}
 .solo-user-chip>span:nth-child(2){display:grid;min-width:0;gap:0}
 .solo-user-chip>span:nth-child(2)>b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .solo-user-chip small{font-size:8px;color:#79e4ff;letter-spacing:.8px}
 .solo-user-chip small i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#4df2bc;box-shadow:0 0 7px #4df2bc;margin-inline-end:3px}
 .solo-user-chip>strong{font-size:9px;color:#c5d9ef;margin-inline-start:5px;white-space:nowrap}
 .solo-rank-tag{color:#ffda82!important;font-size:17px!important;text-shadow:0 0 12px #ffcf62}
-.solo-game-brand{text-align:center;display:grid;gap:0;line-height:1}
-.solo-game-brand>b{font-size:clamp(16px,2.5vw,26px);font-weight:1000;font-style:italic;letter-spacing:1.5px;background:linear-gradient(90deg,#e6fbff,#4acbff 48%,#a58cff);background-clip:text;color:transparent;filter:drop-shadow(0 0 7px #38c9ff88)}
+.solo-game-brand{text-align:center;display:grid;gap:0;line-height:1;min-width:0}
+.solo-game-brand>b{font-size:clamp(16px,2.5vw,26px);font-weight:1000;font-style:italic;letter-spacing:1.5px;
+ background:linear-gradient(90deg,#e6fbff,#4acbff 48%,#a58cff);background-clip:text;color:transparent;filter:drop-shadow(0 0 7px #38c9ff88)}
 .solo-game-brand>small{font-size:7px;color:#91a9c7;letter-spacing:2px;margin-top:4px}
-.solo-resource-bar{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.solo-resource-bar{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
 .solo-resource-bar>span{display:flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #4788b766;border-radius:7px;background:#06162a;color:#e9faff;white-space:nowrap}
 .solo-resource-bar>span>i{font-style:normal;color:#6ae8ff;font-size:12px}
 .solo-resource-bar>span>b{font-size:10px}
 .solo-resource-bar>span>small{font-size:7px;color:#87a8c6}
-.solo-resource-bar>button{width:28px;height:28px;border:1px solid #5ab7e477;border-radius:6px;background:#08172b;color:#c7f2ff;font-size:14px}
-.solo-game-layout{display:grid;direction:ltr;grid-template-columns:minmax(132px,19%) minmax(0,1fr) minmax(168px,21%);gap:8px;min-height:385px;margin-top:8px}.solo-game-layout>*{direction:rtl}
-.solo-roster-panel,.solo-info-panel{min-width:0;display:flex;flex-direction:column;gap:8px}
+.solo-resource-bar>button{flex:none;width:28px;height:28px;border:1px solid #5ab7e477;border-radius:6px;background:#08172b;color:#c7f2ff;font-size:14px}
+
+.solo-game-layout{display:grid;direction:ltr;grid-template-columns:minmax(130px,19%) minmax(0,1fr) minmax(165px,22%);
+ gap:8px;min-height:410px;min-width:0;overflow:hidden}
+.solo-game-layout>*{direction:rtl;min-width:0;min-height:0}
+.solo-roster-panel,.solo-info-panel{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:hidden}
 .solo-roster-panel{padding:7px 6px;background:linear-gradient(180deg,#07162bdf,#040b19e8);border:1px solid #4bb8eb66}
 .solo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 2px 8px;border-bottom:1px solid #4ccaff55;color:#dff8ff}
-.solo-panel-heading>b{font-size:10px}
-.solo-panel-heading>small{font-size:7px;color:#7fc8e7}
-.solo-side-roster{display:grid;gap:6px;overflow:auto;max-height:354px;scrollbar-width:thin;scrollbar-color:#3679ad transparent}
-.solo-side-character{display:grid;grid-template-columns:37px minmax(0,1fr) 15px;align-items:center;gap:5px;text-align:right;padding:5px 4px;border:1px solid #316b9a77;border-radius:7px;background:linear-gradient(110deg,#0c2542,#081326);color:#e6f5ff;min-height:49px}
+.solo-panel-heading>b{font-size:10px}.solo-panel-heading>small{font-size:7px;color:#7fc8e7}
+.solo-side-roster{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:6px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3679ad transparent}
+.solo-side-character{display:grid;grid-template-columns:37px minmax(0,1fr) 15px;align-items:center;gap:5px;min-width:0;min-height:0;
+ text-align:right;padding:5px 4px;border:1px solid #316b9a77;border-radius:7px;background:linear-gradient(110deg,#0c2542,#081326);color:#e6f5ff}
 .solo-side-character.active{border-color:#ffce72;box-shadow:0 0 13px #ffbf4a55;background:linear-gradient(100deg,#48331b,#14203b)}
-.solo-side-character.locked{opacity:.5;filter:saturate(.55)}
-.solo-character-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid #61d6ff88;border-radius:6px;background:radial-gradient(circle at 35% 30%,#3979a8,#091327 76%);font-size:17px;font-weight:900;color:#d5f7ff;text-shadow:0 0 8px #6bcfff}
-.solo-side-character.active .solo-character-mark{border-color:#ffd27b;color:#ffe4aa}
-.solo-character-label{display:grid;gap:1px;min-width:0}
+.solo-side-character.locked{opacity:.58;filter:saturate(.65)}
+.solo-character-mark{display:grid;place-items:center;width:36px;height:36px;min-width:0;min-height:0;
+ border:1px solid #61d6ff88;border-radius:6px;background-image:url("./solo-portraits.svg");
+ background-size:400% 300%;background-repeat:no-repeat;background-color:#08152c;color:transparent;text-shadow:none}
+.solo-side-character.active .solo-character-mark{border-color:#ffd27b}
+.solo-character-label{display:grid;gap:1px;min-width:0;overflow:hidden}
 .solo-character-label>b{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.solo-character-label>small{font-size:7px;color:#83b9d6;line-height:1.35}
+.solo-character-label>small{font-size:7px;color:#83b9d6;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .solo-side-character>em,.solo-side-character>i{font-size:9px;color:#ffdc89;font-style:normal}
-.solo-feature-stage{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:385px;border:1px solid #62cfff99;background:#07182e}
-.solo-stage-art{position:absolute;inset:0;z-index:-2;background-image:url("./solo-hero.svg");background-size:cover;background-position:center 40%;transform:scale(1.015);filter:saturate(1.18)}
-.solo-stage-vignette{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#030a18e8 0%,#030a1848 36%,transparent 60%),linear-gradient(0deg,#030711d9 0%,transparent 46%),linear-gradient(180deg,#05132655,transparent 34%)}
-.solo-stage-topline{position:absolute;top:12px;right:13px;left:13px;display:flex;justify-content:space-between;gap:6px;color:#a9eaff;font-size:8px;letter-spacing:1px;text-shadow:0 1px 4px #000}
+.solo-feature-stage{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:410px;border:1px solid #62cfff99;background:#07182e}
+.solo-stage-art{position:absolute;inset:0;z-index:-2;background-image:url("./solo-hero.svg");background-size:cover;background-position:center 40%;transform:scale(1.01);filter:saturate(1.12)}
+.solo-stage-vignette{position:absolute;inset:0;z-index:-1;background:
+ linear-gradient(90deg,#030a18d8 0%,#030a1838 34%,transparent 62%),
+ linear-gradient(0deg,#030711e8 0%,transparent 48%),
+ linear-gradient(180deg,#05132648,transparent 30%)}
+.solo-stage-topline{position:absolute;top:12px;right:13px;left:13px;display:flex;justify-content:space-between;gap:6px;
+ color:#a9eaff;font-size:8px;letter-spacing:1px;text-shadow:0 1px 4px #000}
 .solo-stage-topline span:last-child{color:#ffda82}
-.solo-stage-copy{position:absolute;right:17px;bottom:17px;max-width:min(52%,280px);text-align:right;text-shadow:0 2px 8px #000}
+.solo-stage-copy{position:absolute;right:17px;bottom:17px;max-width:min(58%,300px);text-align:right;text-shadow:0 2px 8px #000}
 .solo-stage-copy>small{font-size:8px;color:#8be6ff;letter-spacing:1.5px}
 .solo-stage-copy h1{font-size:clamp(22px,3vw,38px);line-height:1.2;margin:3px 0;color:#fff;font-weight:1000}
 .solo-stage-copy>p{font-size:10px;color:#d5eaff;margin:0 0 8px}
-.solo-stage-quote{max-width:250px;padding:7px 9px;border-inline-start:2px solid #ffd27a;background:#061326b8;color:#e4efff;font-size:9px;line-height:1.7;backdrop-filter:blur(6px)}
-.solo-start-button{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 13px;border:1px solid #e1b9ff;border-radius:6px 14px 6px 14px;background:linear-gradient(100deg,#742dd8,#3048bb);box-shadow:0 0 22px #a557ff99;color:#fff;font-size:11px;font-weight:900}
-.solo-start-button span{font-size:17px}
-.solo-start-button i{font-style:normal;margin-inline-start:6px}
+.solo-stage-quote{max-width:280px;padding:7px 9px;border-inline-start:2px solid #ffd27a;background:#061326b8;color:#e4efff;font-size:9px;line-height:1.7;backdrop-filter:blur(6px)}
+.solo-start-button{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 13px;border:1px solid #e1b9ff;border-radius:6px 14px 6px 14px;
+ background:linear-gradient(100deg,#742dd8,#3048bb);box-shadow:0 0 22px #a557ff99;color:#fff;font-size:11px;font-weight:900}
+.solo-start-button span{font-size:17px}.solo-start-button i{font-style:normal;margin-inline-start:6px}
 .solo-stage-burst{position:absolute;left:12px;bottom:18px;color:#c4efff88;font-size:8px;letter-spacing:3px;line-height:1.6;text-shadow:0 0 10px #3cbfff}
 .solo-stage-burst b{color:#fff;font-size:10px}
-.solo-info-card{padding:10px;border:1px solid #4ba9dc77;background:linear-gradient(150deg,#0c2340e8,#070f20ef);box-shadow:inset 0 0 20px #3cbfff0a;border-radius:8px}
+.solo-info-card{padding:10px;border:1px solid #4ba9dc77;background:linear-gradient(150deg,#0c2340e8,#070f20ef);
+ box-shadow:inset 0 0 20px #3cbfff0a;border-radius:8px;min-width:0}
 .solo-info-title{display:flex;align-items:center;justify-content:space-between;color:#9ceaff;font-size:9px;font-weight:900;padding-bottom:6px;border-bottom:1px solid #51c9ff35}
 .solo-info-title>b{color:#ffda7e;font-size:14px}
 .solo-power-card>strong{display:block;font-size:24px;color:#ffd779;text-shadow:0 0 12px #f4b94f55;padding:7px 0 5px}
@@ -315,187 +343,121 @@ body.solo-dashboard-live{background:#030711;color:#eef8ff}
 .solo-path-row>b{font-size:7px;color:#ffdb8d}
 .solo-mission-card p{font-size:8px;color:#b8cde0;line-height:1.7;min-height:34px;margin:8px 0}
 .solo-mission-card button{width:100%;padding:7px 6px;border:1px solid #6ccfff77;background:#0b2542;color:#b9f0ff;border-radius:5px;font-size:8px}
-.solo-character-strip-wrap{margin-top:8px;padding:7px;border:1px solid #3ca7dd55;background:linear-gradient(90deg,#061328,#0a1930,#061328)}
-.solo-strip-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#e6f8ff;font-size:9px}
+
+.solo-character-strip-wrap{display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:7px;border:1px solid #3ca7dd55;background:linear-gradient(90deg,#061328,#0a1930,#061328);overflow:hidden}
+.solo-strip-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;color:#e6f8ff;font-size:9px;flex:none}
 .solo-strip-heading small{color:#81b6d2;font-size:7px}
-.solo-character-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#4bb8e5 transparent;padding:2px 1px 5px}
-.solo-portrait-card{position:relative;display:grid;grid-template-rows:48px auto;gap:4px;flex:0 0 68px;min-width:68px;padding:4px;border:1px solid #3d78a8aa;border-radius:6px;background:linear-gradient(145deg,#122a45,#080f20);color:#e7f7ff;text-align:center}
+.solo-character-strip{display:flex;flex:1;min-height:0;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#4bb8e5 transparent;padding:2px 1px 5px}
+.solo-portrait-card{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 22px;gap:4px;flex:1 1 0;min-width:0;padding:4px;
+ border:1px solid #3d78a8aa;border-radius:6px;background:linear-gradient(145deg,#122a45,#080f20);color:#e7f7ff;text-align:center}
 .solo-portrait-card.active{border-color:#ffcb6d;box-shadow:0 0 12px #ffbe5255;background:linear-gradient(145deg,#4a3219,#10172a)}
-.solo-portrait-card.locked{opacity:.48;filter:saturate(.5)}
-.solo-portrait-card .solo-character-mark{width:100%;height:48px;border:0;border-radius:4px;font-size:24px;background:radial-gradient(circle at 50% 20%,#3e80b2,#081429 78%)}
-.solo-portrait-card>span:nth-child(2){display:grid;gap:1px;min-width:0;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.solo-portrait-card .solo-character-label{display:none}
-.solo-portrait-card:after{content:attr(data-rank);position:absolute;top:3px;left:4px;color:#ffde8e;font-size:8px}
+.solo-portrait-card.locked{opacity:.5;filter:saturate(.55)}
+.solo-portrait-card .solo-character-mark{width:100%;height:100%;min-height:0;border:0;border-radius:4px}
+.solo-portrait-card .solo-character-label{display:grid;gap:1px;line-height:1.1;min-width:0;overflow:hidden}
+.solo-portrait-card .solo-character-label>b{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solo-portrait-card .solo-character-label>small{display:none}
 .solo-portrait-card>em,.solo-portrait-card>i{display:none}
-.solo-game-nav{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px;padding:5px;border-top:1px solid #53caff55;background:linear-gradient(180deg,#071326,#030711)}
-.solo-game-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:1px solid transparent;background:transparent;color:#9bbbd1}
+.solo-game-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0;padding:5px;border-top:1px solid #53caff55;background:linear-gradient(180deg,#071326,#030711)}
+.solo-game-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:48px;border:1px solid transparent;background:transparent;color:#9bbbd1}
 .solo-game-nav button:hover,.solo-game-nav button:focus-visible{border-color:#63dfff88;background:#0c2540;color:#e9fbff}
 .solo-game-nav button>span{font-size:17px;color:#ffce75;text-shadow:0 0 8px #ffbd57aa;line-height:1.1}
 .solo-game-nav button>b{font-size:8px}
+.solo-target-glow{outline:1px solid #62dfff;box-shadow:0 0 28px #51d6ff44!important;transition:box-shadow .25s}
+
 .solo-dashboard-live .content-grid,.solo-dashboard-live .history-panel{scroll-margin-top:80px}
 .solo-dashboard-live .content-grid:not(.extra-systems),.solo-dashboard-live .extra-systems,.solo-dashboard-live .history-panel{margin-top:14px}
-.solo-target-glow{outline:1px solid #62dfff;box-shadow:0 0 28px #51d6ff44!important;transition:box-shadow .25s}
+.solo-dashboard-live .content-grid:not(.extra-systems){grid-template-columns:minmax(0,1fr)!important}
+.solo-dashboard-live .quest-list{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:9px}
+.solo-dashboard-live .quest-item{display:grid;grid-template-columns:39px minmax(0,1fr) auto;gap:10px;align-items:center;min-width:0}
+.solo-dashboard-live .quest-info{min-width:0;overflow-wrap:anywhere}
+.solo-dashboard-live .panel{min-width:0}
+.solo-dashboard-live .training-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.solo-dashboard-live .training-actions button{min-width:0}
+
 @media(max-width:760px){
- .solo-dashboard-live main{padding:0 5px}
- .solo-game-hud{padding:5px 5px 10px;margin-bottom:20px}
- .solo-game-header{height:49px;gap:4px;padding:0 2px 6px}
- .solo-user-chip{gap:4px}
- .solo-user-emblem{width:29px;height:29px;font-size:10px}
- .solo-user-chip>span:nth-child(2)>b{font-size:8px;max-width:66px}
- .solo-user-chip small{font-size:6px;letter-spacing:0}
- .solo-user-chip>strong{font-size:7px;margin-inline-start:2px}
- .solo-rank-tag{font-size:13px!important}
- .solo-game-brand>b{font-size:15px;letter-spacing:.7px}
- .solo-game-brand>small{font-size:5px;letter-spacing:1px}
- .solo-resource-bar{gap:3px}
- .solo-resource-bar>span{gap:2px;padding:4px}
- .solo-resource-bar>span>b{font-size:8px}
- .solo-resource-bar>span>small{font-size:6px}
- .solo-resource-bar>button{width:23px;height:23px;font-size:11px}
- .solo-game-layout{grid-template-columns:minmax(76px,20%) minmax(0,1fr) minmax(88px,23%);gap:4px;min-height:250px}
- .solo-roster-panel{padding:4px 3px}
- .solo-panel-heading{display:block;padding:2px 1px 5px}
- .solo-panel-heading>b{font-size:7px}
- .solo-panel-heading>small{display:block;font-size:6px}
- .solo-side-roster{gap:4px;max-height:238px}
- .solo-side-character{grid-template-columns:24px minmax(0,1fr);gap:3px;padding:3px;min-height:40px}
- .solo-side-character .solo-character-mark{width:24px;height:28px;font-size:12px}
- .solo-character-label>b{font-size:7px}
- .solo-character-label>small{font-size:5px}
- .solo-side-character>em,.solo-side-character>i{display:none}
- .solo-feature-stage{min-height:250px}
- .solo-stage-art{background-position:49% center}
- .solo-stage-copy{right:8px;bottom:10px;max-width:64%}
- .solo-stage-copy>small{font-size:6px}
- .solo-stage-copy h1{font-size:clamp(17px,4.5vw,25px)}
- .solo-stage-copy>p{font-size:7px}
- .solo-stage-quote{padding:5px 6px;font-size:7px}
- .solo-start-button{padding:7px 8px;font-size:8px;gap:5px;margin-top:7px}
- .solo-stage-topline{top:7px;right:7px;left:7px;font-size:6px}
- .solo-stage-burst{left:5px;bottom:9px;font-size:5px;letter-spacing:1px}
- .solo-stage-burst b{font-size:6px}
- .solo-info-panel{gap:4px}
- .solo-info-card{padding:6px 5px;border-radius:5px}
- .solo-info-title{font-size:7px;padding-bottom:4px}
- .solo-info-title>b{font-size:10px}
- .solo-power-card>strong{font-size:15px;padding:5px 0}
- .solo-mini-stats{grid-template-columns:1fr;gap:2px}
- .solo-mini-stats span{font-size:6px}
- .solo-path-bars{gap:4px;margin-top:5px}
- .solo-path-row{grid-template-columns:27px minmax(0,1fr) 17px;gap:2px;font-size:6px}
- .solo-path-row>b{font-size:5px}
- .solo-mission-card p{font-size:6px;min-height:29px;margin:4px 0}
- .solo-mission-card button{font-size:6px;padding:5px 2px}
- .solo-character-strip-wrap{margin-top:4px;padding:5px}
- .solo-strip-heading{font-size:7px;margin-bottom:4px}
- .solo-strip-heading small{font-size:6px}
- .solo-portrait-card{flex-basis:54px;min-width:54px;grid-template-rows:36px auto;padding:3px;gap:3px}
- .solo-portrait-card .solo-character-mark{height:36px;font-size:18px}
- .solo-portrait-card>span:nth-child(2){font-size:6px}
- .solo-game-nav{gap:1px;margin-top:5px;padding:3px}
- .solo-game-nav button{min-height:42px}
- .solo-game-nav button>span{font-size:14px}
- .solo-game-nav button>b{font-size:6px}
+ .solo-dashboard-live main{width:100%!important;max-width:100%!important;padding:0 5px!important}
+ .solo-dashboard-live .dashboard{padding:0 0 30px!important}
+ .solo-game-hud{
+   grid-template-rows:8.5% minmax(0,57%) 19% 13.5%!important;gap:.65%!important;
+   width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+   aspect-ratio:3/2!important;padding:1.1%!important;margin:0 auto 16px!important;overflow:hidden!important
+ }
+ .solo-game-header{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)!important;gap:3px!important;padding:0 1% 1%!important;min-height:0!important}
+ .solo-user-chip{gap:3px!important}.solo-user-emblem{width:clamp(21px,6vw,29px)!important;height:clamp(21px,6vw,29px)!important;font-size:8px!important}
+ .solo-user-chip>span:nth-child(2)>b{font-size:clamp(6px,1.7vw,8px)!important;max-width:62px!important}
+ .solo-user-chip small{font-size:5px!important;letter-spacing:0!important}
+ .solo-user-chip>strong{font-size:7px!important;margin-inline-start:1px!important}
+ .solo-rank-tag{font-size:12px!important}
+ .solo-game-brand>b{font-size:clamp(12px,3.4vw,17px)!important;letter-spacing:.4px!important}
+ .solo-game-brand>small{font-size:5px!important;letter-spacing:1px!important}
+ .solo-resource-bar{gap:2px!important}.solo-resource-bar>span{gap:1px!important;padding:2px 3px!important}
+ .solo-resource-bar>span>b{font-size:6px!important}.solo-resource-bar>span>small{font-size:5px!important}
+ .solo-resource-bar>button{width:clamp(17px,5vw,22px)!important;height:clamp(17px,5vw,22px)!important;font-size:9px!important}
+ .solo-game-layout{grid-template-columns:19% minmax(0,1fr) 22%!important;gap:.7%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important}
+ .solo-roster-panel,.solo-info-panel,.solo-feature-stage{height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+ .solo-roster-panel{padding:2px!important;gap:2px!important}
+ .solo-panel-heading{display:block!important;padding:2px!important}
+ .solo-panel-heading>b{font-size:clamp(6px,1.5vw,8px)!important}
+ .solo-panel-heading>small{display:block!important;font-size:5px!important}
+ .solo-side-roster{grid-template-rows:repeat(6,minmax(0,1fr))!important;gap:2px!important;overflow:hidden!important}
+ .solo-side-character{grid-template-columns:clamp(20px,6vw,27px) minmax(0,1fr)!important;gap:2px!important;padding:2px!important;min-height:0!important}
+ .solo-side-character .solo-character-mark{width:100%!important;height:100%!important;min-height:24px!important}
+ .solo-character-label>b{font-size:clamp(5px,1.4vw,7px)!important;line-height:1.1!important}
+ .solo-character-label>small{font-size:4px!important;line-height:1.1!important}
+ .solo-side-character>em,.solo-side-character>i{display:none!important}
+ .solo-feature-stage{min-height:0!important;position:relative!important}
+ .solo-stage-art{background-size:cover!important;background-position:center 40%!important}
+ .solo-stage-topline{top:5px!important;left:6px!important;right:6px!important;font-size:5px!important}
+ .solo-stage-copy{right:6px!important;bottom:6px!important;max-width:59%!important}
+ .solo-stage-copy>small{font-size:5px!important}
+ .solo-stage-copy h1{font-size:clamp(15px,4vw,22px)!important;line-height:1.1!important}
+ .solo-stage-copy>p{font-size:clamp(5px,1.5vw,7px)!important;margin:0 0 3px!important}
+ .solo-stage-quote{max-width:100%!important;padding:3px 5px!important;font-size:clamp(5px,1.3vw,6px)!important;line-height:1.3!important}
+ .solo-start-button{margin-top:4px!important;padding:4px 7px!important;font-size:clamp(6px,1.7vw,8px)!important;gap:4px!important}
+ .solo-start-button span{font-size:10px!important}
+ .solo-stage-burst{left:5px!important;bottom:5px!important;font-size:5px!important;letter-spacing:1px!important}
+ .solo-stage-burst b{font-size:6px!important}
+ .solo-info-panel{gap:2px!important;overflow:hidden!important}
+ .solo-info-card{flex:0 0 auto!important;padding:3px!important;border-radius:4px!important}
+ .solo-info-title{font-size:clamp(5px,1.4vw,7px)!important;padding-bottom:2px!important}
+ .solo-info-title>b{font-size:8px!important}
+ .solo-power-card>strong{font-size:clamp(11px,3vw,15px)!important;padding:3px 0!important}
+ .solo-mini-stats{grid-template-columns:1fr!important;gap:1px!important}
+ .solo-mini-stats span{font-size:5px!important}
+ .solo-path-bars{gap:2px!important;margin-top:2px!important}
+ .solo-path-row{grid-template-columns:clamp(21px,6vw,28px) minmax(0,1fr) 13px!important;gap:2px!important;font-size:5px!important}
+ .solo-path-row>b{font-size:4px!important}.solo-path-row>div{height:3px!important}
+ .solo-mission-card p{font-size:5px!important;min-height:0!important;margin:2px 0!important;line-height:1.2!important}
+ .solo-mission-card button{font-size:5px!important;padding:3px 2px!important}
+ .solo-character-strip-wrap{padding:3px!important}
+ .solo-strip-heading{font-size:6px!important;margin:0 0 2px!important}
+ .solo-strip-heading small{font-size:5px!important}
+ .solo-character-strip{gap:3px!important;padding:1px!important}
+ .solo-portrait-card{grid-template-rows:minmax(0,1fr) 15px!important;padding:2px!important;gap:2px!important;border-radius:4px!important}
+ .solo-portrait-card .solo-character-label>b{font-size:clamp(4px,1.2vw,6px)!important;line-height:1!important}
+ .solo-game-nav{gap:1px!important;padding:2px!important}
+ .solo-game-nav button{min-height:0!important;gap:1px!important;padding:1px!important}
+ .solo-game-nav button>span{font-size:clamp(10px,3vw,14px)!important}
+ .solo-game-nav button>b{font-size:clamp(4px,1.1vw,6px)!important}
+ .solo-dashboard-live .content-grid:not(.extra-systems){grid-template-columns:minmax(0,1fr)!important}
+ .solo-dashboard-live .extra-systems{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .solo-dashboard-live .quest-list{grid-template-columns:minmax(0,1fr)!important}
+ .solo-dashboard-live .quest-item{grid-template-columns:34px minmax(0,1fr) auto;padding:10px!important}
+ .solo-dashboard-live .panel{padding:14px!important}
+ .solo-dashboard-live .panel-head{align-items:flex-start!important;flex-wrap:wrap!important}
+ .solo-dashboard-live .training-actions{width:100%!important;justify-content:stretch!important}
+ .solo-dashboard-live .training-actions button{flex:1 1 0!important;font-size:10px!important}
 }
 @media(max-width:390px){
- .solo-game-layout{grid-template-columns:66px minmax(0,1fr) 78px;min-height:225px}
- .solo-user-chip>strong{display:none}
- .solo-resource-bar>span:nth-child(2){display:none}
- .solo-info-card{padding:5px 4px}
- .solo-path-row{grid-template-columns:23px minmax(0,1fr) 15px}
- .solo-stage-copy{max-width:72%}
+ .solo-game-layout{grid-template-columns:18.5% minmax(0,1fr) 22%!important}
+ .solo-user-chip>strong{display:none!important}
+ .solo-resource-bar>span:nth-child(2){display:none!important}
+ .solo-side-character{grid-template-columns:21px minmax(0,1fr)!important}
+ .solo-stage-copy{max-width:63%!important}
+ .solo-dashboard-live .extra-systems{grid-template-columns:minmax(0,1fr)!important}
 }
 @media(prefers-reduced-motion:no-preference){
- .solo-feature-stage:after{content:"";position:absolute;inset:-40% -90%;pointer-events:none;background:linear-gradient(110deg,transparent 45%,#b4efff10 50%,transparent 55%);animation:soloSweep 9s linear infinite}
+ .solo-feature-stage:after{content:"";position:absolute;inset:-40% -90%;pointer-events:none;
+ background:linear-gradient(110deg,transparent 45%,#b4efff10 50%,transparent 55%);animation:soloSweep 9s linear infinite}
  @keyframes soloSweep{to{transform:translateX(70%)}}
 }
-
-.solo-portrait-card .solo-character-label{display:grid;gap:1px;line-height:1.2}.solo-portrait-card .solo-character-label>b{font-size:7px}.solo-portrait-card .solo-character-label>small{display:none}
-
-/* Correct mobile ordering: roster on the left, hero in the middle, stats on the right */
-.solo-game-layout{direction:ltr!important}
-.solo-game-layout>.solo-roster-panel,.solo-game-layout>.solo-feature-stage,.solo-game-layout>.solo-info-panel{direction:rtl}
-@media(max-width:760px){
- .solo-game-layout{min-height:250px}
- .solo-feature-stage{min-height:250px}
- .solo-stage-art{background-size:auto 100%;background-position:center center}
- .solo-side-roster{max-height:238px}
-}
-@media(max-width:390px){
- .solo-game-layout{min-height:225px}
- .solo-feature-stage{min-height:225px}
- .solo-side-roster{max-height:212px}
-}
-
-/* Refined phone composition and original portrait atlas */
-.solo-character-mark{background-image:url("./solo-portraits.svg")!important;background-size:400% 300%!important;background-repeat:no-repeat!important;background-color:#08152c!important;color:transparent!important;text-shadow:none!important}
-.solo-portrait-card.locked .solo-character-mark,.solo-side-character.locked .solo-character-mark{filter:grayscale(1) brightness(.62)}
-.solo-dashboard-live .solo-game-hud{max-width:1500px}
-@media(max-width:760px){
- .solo-game-layout{height:300px!important;min-height:300px!important;max-height:300px!important;grid-template-columns:minmax(78px,20%) minmax(0,1fr) minmax(90px,23%)!important;align-items:stretch!important;overflow:hidden}
- .solo-roster-panel,.solo-info-panel,.solo-feature-stage{height:300px!important;min-height:300px!important;max-height:300px!important;overflow:hidden}
- .solo-side-roster{max-height:253px!important;overflow-y:auto!important;overflow-x:hidden!important}
- .solo-side-character{min-height:34px!important;grid-template-columns:29px minmax(0,1fr)!important;padding:3px!important;gap:3px!important}
- .solo-side-character .solo-character-mark{width:29px!important;height:34px!important}
- .solo-character-label>b{font-size:7px!important;line-height:1.2}
- .solo-character-label>small{font-size:5px!important;line-height:1.2}
- .solo-info-panel{overflow-y:auto!important;scrollbar-width:thin}
- .solo-info-card{flex:0 0 auto!important}
- .solo-mission-card p{min-height:22px!important}
- .solo-feature-stage{position:relative!important}
- .solo-stage-art{background-size:cover!important;background-position:48% center!important}
- .solo-stage-copy{max-width:73%!important;right:7px!important;bottom:8px!important}
- .solo-stage-copy h1{font-size:clamp(16px,4vw,23px)!important}
- .solo-stage-quote{font-size:6px!important;max-width:100%!important}
- .solo-start-button{padding:6px 7px!important;font-size:7px!important}
- .solo-character-strip-wrap{height:88px!important;overflow:hidden!important}
- .solo-character-strip{height:60px!important;overflow-x:auto!important}
- .solo-portrait-card{flex-basis:49px!important;min-width:49px!important;grid-template-rows:34px auto!important}
- .solo-portrait-card .solo-character-mark{height:34px!important}
- .solo-portrait-card .solo-character-label>b{font-size:6px!important}
- .solo-game-nav{min-height:48px!important}
- .solo-game-nav button{min-height:39px!important}
-}
-@media(max-width:390px){
- .solo-game-layout{height:270px!important;min-height:270px!important;max-height:270px!important;grid-template-columns:66px minmax(0,1fr) 78px!important}
- .solo-roster-panel,.solo-info-panel,.solo-feature-stage{height:270px!important;min-height:270px!important;max-height:270px!important}
- .solo-side-roster{max-height:223px!important}
- .solo-stage-copy{max-width:76%!important}
-}
-
-
-/* Mobile reference HUD: wide, balanced panels; no compressed content. */
-@media(max-width:760px){
-.solo-dashboard-live main{width:100%!important;max-width:100%!important;padding:0 5px!important}
-.solo-game-hud{display:grid!important;grid-template-rows:9% minmax(0,58%) 18% 12%!important;gap:1%!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;aspect-ratio:3/2!important;height:auto!important;min-height:0!important;padding:1.2%!important;margin:0 auto 18px!important;overflow:hidden!important}
-.solo-game-header{height:auto!important;min-height:0!important;padding:0 1% 1%!important;gap:4px!important}
-.solo-user-chip{min-width:0!important;gap:3px!important}.solo-user-emblem{width:clamp(22px,4vw,32px)!important;height:clamp(22px,4vw,32px)!important}
-.solo-user-chip>span:nth-child(2)>b{font-size:7px!important;max-width:62px!important}.solo-user-chip small{font-size:5px!important}.solo-user-chip>strong{font-size:7px!important}
-.solo-rank-tag{font-size:12px!important}.solo-game-brand>b{font-size:clamp(11px,2.5vw,17px)!important}.solo-game-brand>small{font-size:5px!important}
-.solo-resource-bar{gap:2px!important}.solo-resource-bar>span{gap:1px!important;padding:2px 3px!important}.solo-resource-bar>span>b{font-size:6px!important}.solo-resource-bar>span>small{font-size:5px!important}.solo-resource-bar>button{width:19px!important;height:19px!important}
-.solo-game-layout{display:grid!important;grid-template-columns:19% minmax(0,1fr) 22%!important;gap:.8%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important}
-.solo-roster-panel,.solo-info-panel,.solo-feature-stage{box-sizing:border-box!important;height:100%!important;min-height:0!important;max-height:none!important;min-width:0!important;overflow:hidden!important}
-.solo-roster-panel{padding:3px!important;gap:3px!important}.solo-panel-heading{display:block!important;padding:2px 1px 4px!important}.solo-panel-heading>b{font-size:7px!important}.solo-panel-heading>small{display:block!important;font-size:5px!important}
-.solo-side-roster{display:grid!important;grid-auto-rows:minmax(0,1fr)!important;gap:2px!important;height:calc(100% - 23px)!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
-.solo-side-character{grid-template-columns:clamp(22px,4vw,32px) minmax(0,1fr) 9px!important;gap:2px!important;min-height:0!important;padding:2px!important}
-.solo-side-character .solo-character-mark{width:100%!important;height:100%!important;min-height:26px!important}.solo-character-label>b{font-size:6px!important;line-height:1.1!important}.solo-character-label>small{font-size:4px!important}
-.solo-feature-stage{position:relative!important}.solo-stage-art{background-size:cover!important;background-position:center 38%!important}
-.solo-stage-topline{top:5px!important;left:6px!important;right:6px!important;font-size:5px!important}.solo-stage-copy{right:6px!important;bottom:6px!important;max-width:58%!important}
-.solo-stage-copy>small{font-size:5px!important}.solo-stage-copy h1{font-size:clamp(14px,3vw,22px)!important;line-height:1.1!important}.solo-stage-copy>p{font-size:6px!important;margin:0 0 3px!important}
-.solo-stage-quote{max-width:100%!important;padding:3px 5px!important;font-size:5px!important;line-height:1.3!important}.solo-start-button{margin-top:4px!important;padding:4px 7px!important;font-size:6px!important;gap:4px!important}.solo-start-button span{font-size:10px!important}
-.solo-stage-burst{left:5px!important;bottom:5px!important;font-size:5px!important}.solo-stage-burst b{font-size:6px!important}
-.solo-info-panel{gap:3px!important;overflow-y:auto!important;scrollbar-width:thin!important}.solo-info-card{flex:0 0 auto!important;padding:4px!important;border-radius:5px!important}
-.solo-info-title{font-size:6px!important;padding-bottom:3px!important}.solo-info-title>b{font-size:9px!important}.solo-power-card>strong{font-size:14px!important;padding:3px 0!important}
-.solo-mini-stats{grid-template-columns:1fr!important;gap:1px!important}.solo-mini-stats span{font-size:5px!important}.solo-path-bars{gap:3px!important;margin-top:3px!important}
-.solo-path-row{grid-template-columns:23px minmax(0,1fr) 13px!important;gap:2px!important;font-size:5px!important}.solo-path-row>b{font-size:5px!important}.solo-path-row>div{height:4px!important}
-.solo-mission-card p{font-size:5px!important;min-height:0!important;margin:3px 0!important;line-height:1.25!important}.solo-mission-card button{font-size:5px!important;padding:3px 2px!important}
-.solo-character-strip-wrap{height:100%!important;min-height:0!important;margin:0!important;padding:3px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
-.solo-strip-heading{font-size:6px!important;margin:0 0 2px!important;min-height:9px!important}.solo-strip-heading small{font-size:5px!important}
-.solo-character-strip{flex:1 1 0!important;height:auto!important;min-height:0!important;gap:3px!important;padding:1px!important}
-.solo-portrait-card{flex:0 0 9%!important;min-width:9%!important;grid-template-rows:65% 35%!important;padding:2px!important;gap:1px!important}
-.solo-portrait-card .solo-character-mark{width:100%!important;height:100%!important}.solo-portrait-card .solo-character-label>b{font-size:5px!important;line-height:1!important}
-.solo-game-nav{height:100%!important;min-height:0!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:1px!important;margin:0!important;padding:2px!important}
-.solo-game-nav button{min-height:0!important;height:100%!important;gap:1px!important;padding:1px!important}.solo-game-nav button>span{font-size:12px!important}.solo-game-nav button>b{font-size:5px!important}
-.solo-dashboard-live .content-grid:not(.extra-systems){grid-template-columns:minmax(0,1fr)!important}.solo-dashboard-live .extra-systems{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:390px){.solo-game-hud{aspect-ratio:1.48!important}.solo-game-layout{grid-template-columns:18% minmax(0,1fr) 22%!important}.solo-user-chip>strong{display:none!important}.solo-resource-bar>span:nth-child(2){display:none!important}.solo-side-character{grid-template-columns:21px minmax(0,1fr)!important}.solo-side-character>em,.solo-side-character>i{display:none!important}.solo-stage-copy{max-width:62%!important}}
