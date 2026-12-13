@@ -7,6 +7,7 @@ Arabic-first, RTL personal progression PWA with an original anime/RPG-inspired i
 - Player onboarding: display name, training location, experience level, weekly activity target, personal growth goals, and available home equipment.
 - Dashboard with XP, levels, ranks (E → SS), quest completion count, active days, daily missions, and recent history.
 - Custom missions with capped XP rewards and one completion per mission per day.
+- Persistent editable player goals, including character-inspired skill-focus templates and a player-defined balanced attribute allocation.
 - Immersive Anime Mode toggle with a cinematic blue-violet interface and system notifications.
 - PWA manifest, app icon, and offline app-shell caching.
 - Long-term challenge board with editable milestones.
