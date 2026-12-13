@@ -180,3 +180,11 @@ body.anime-dimmed .topbar{filter:brightness(.5)}
 @media(prefers-reduced-motion:reduce){
  .anime-mode *,#animeIntro *,#animeHero *{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 }
+
+/* Rank-sensitive environments */
+.anime-hero[data-tier="D"]::before{background:radial-gradient(ellipse at 70% 45%,#31578a88,transparent 35%),linear-gradient(130deg,#071326,#0b1c31 55%,#0b1023)}
+.anime-hero[data-tier="C"]::before{background:radial-gradient(ellipse at 70% 45%,#246b9488,transparent 35%),linear-gradient(130deg,#071326,#0b2338 55%,#0b1023)}
+.anime-hero[data-tier="B"]::before{background:radial-gradient(ellipse at 70% 45%,#3a4d9e88,transparent 35%),linear-gradient(130deg,#071326,#121c3b 55%,#0b1023)}
+.anime-hero[data-tier="A"]::before{background:radial-gradient(ellipse at 70% 45%,#6845a788,transparent 35%),linear-gradient(130deg,#100d24,#20163b 55%,#090d1d)}
+.anime-hero[data-tier="S"]::before{background:radial-gradient(ellipse at 70% 45%,#a36e3588,transparent 35%),linear-gradient(130deg,#1a120b,#302313 55%,#0d0c17)}
+.anime-hero[data-tier="SS"]::before{background:radial-gradient(ellipse at 70% 45%,#8e4cbb99,transparent 35%),linear-gradient(130deg,#10091d,#25133e 55%,#080a18)}
