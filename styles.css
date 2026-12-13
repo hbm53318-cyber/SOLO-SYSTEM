@@ -227,3 +227,15 @@ body.anime-mode .saved-goal-summary{border-color:#5acfff55}
  .goal-attribute-grid{grid-template-columns:1fr}
  .goal-builder-heading{flex-direction:column}
 }
+
+
+/* Strength-first progression */
+.training-focus-note{border-color:#4cb9dc66;background:linear-gradient(135deg,#0b1b30,#101a2c)}
+.training-focus-note legend{color:#9deaff;font-weight:900}
+.training-focus-note p{margin:0;color:#a8bfd5;font-size:11px;line-height:1.9}
+.training-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.training-status{margin:12px 0 0;padding:10px 12px;border-inline-start:2px solid #64d9ff;background:#0b1b2d;color:#9fc8dc;font-size:10px;line-height:1.8}
+.official-character-link{display:inline-flex;margin:10px 0 0;padding:7px 10px;border:1px solid #4b9ab8;color:#a5eaff;text-decoration:none;font-size:10px;border-radius:4px 10px 4px 10px}
+.official-character-link[hidden]{display:none}
+.training-actions .outline-btn{font-size:10px}
+@media(max-width:560px){.training-actions{width:100%;justify-content:stretch}.training-actions button{flex:1}.panel-head{align-items:flex-start}}
