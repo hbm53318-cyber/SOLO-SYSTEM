@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" role="img" aria-label="Original fantasy anime hero artwork">
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#061b39"/><stop offset=".48" stop-color="#10132e"/><stop offset="1" stop-color="#260c19"/></linearGradient>
+ <radialGradient id="blueGlow"><stop stop-color="#b8f8ff"/><stop offset=".18" stop-color="#37c9ff"/><stop offset=".55" stop-color="#1265db" stop-opacity=".55"/><stop offset="1" stop-color="#1265db" stop-opacity="0"/></radialGradient>
+ <radialGradient id="redGlow"><stop stop-color="#ffb15f"/><stop offset=".35" stop-color="#ff4a28" stop-opacity=".7"/><stop offset="1" stop-color="#ff2d37" stop-opacity="0"/></radialGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#273c70"/><stop offset=".4" stop-color="#0b1733"/><stop offset="1" stop-color="#030711"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f6c4ad"/><stop offset="1" stop-color="#9d6475"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="28"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1400" height="760" fill="url(#sky)"/>
+<circle cx="210" cy="300" r="300" fill="url(#blueGlow)"/>
+<circle cx="1120" cy="245" r="340" fill="url(#redGlow)"/>
+<g opacity=".35" fill="#6f8dbb"><path d="M0 530 90 430 140 520 215 390 268 530 340 450 390 610H0Z"/><path d="M970 510 1055 390 1110 485 1195 360 1260 515 1345 420 1400 530V760H970Z"/></g>
+<g fill="none" stroke-linecap="round" filter="url(#glow)">
+ <path d="M0 210 130 255 65 305 250 330 160 400 365 420" stroke="#60cfff" stroke-width="5" opacity=".85"/>
+ <path d="M35 110 170 175 100 225 290 255" stroke="#288dff" stroke-width="3"/>
+ <path d="M1400 130 1270 210 1340 275 1160 320 1270 388 1080 425" stroke="#ff5b3d" stroke-width="5" opacity=".85"/>
+ <path d="M1380 40 1240 100 1290 165 1120 215" stroke="#ff9b48" stroke-width="3"/>
+</g>
+<g opacity=".8" fill="none" stroke="#4dbfff" stroke-width="4" filter="url(#glow)"><path d="M80 610q130-120 250-15t220-10"/><path d="M120 670q125-105 240-20t180-4"/></g>
+<!-- original shadow-dragon spirit -->
+<g transform="translate(880 45)" fill="#100d1b" stroke="#b63d43" stroke-width="7" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M80 250 115 90 180 148 225 20 265 140 340 45 325 205 440 160 385 300 490 345 345 390 290 515 235 430 160 490 165 370 55 420 112 315 5 295Z"/>
+ <path d="M165 240 225 215 275 255 245 305 180 295Z" fill="#ee4b36" stroke="#ffad56" stroke-width="4"/>
+ <path d="m185 255 35 7-28 9Z" fill="#fff1a5" stroke="none"/>
+ <path d="M238 315 280 330 250 353 220 347Z" fill="#ffc15b" stroke="none"/>
+</g>
+<!-- energy sphere -->
+<g transform="translate(370 420)" filter="url(#glow)">
+ <circle r="140" fill="url(#blueGlow)"/>
+ <circle r="76" fill="none" stroke="#8feaff" stroke-width="5" opacity=".8"/>
+ <circle r="58" fill="#e0fbff" opacity=".12"/>
+ <path d="M-115 -25Q-40 -140 45 -90T120 18Q45 118-30 82T-115 -25Z" fill="none" stroke="#9ff5ff" stroke-width="7"/>
+ <path d="M-155 40 10 -125 120 55 -25 120Z" fill="none" stroke="#3dafff" stroke-width="4"/>
+</g>
+<!-- original anime hero body -->
+<g transform="translate(470 40)">
+ <path d="M345 310Q420 310 500 390L670 760H95L180 440Q245 320 345 310Z" fill="url(#coat)" stroke="#4469ab" stroke-width="8"/>
+ <path d="M250 350 350 515 455 350 520 760H175Z" fill="#071020" stroke="#264c81" stroke-width="5"/>
+ <path d="M255 260Q230 180 265 105Q300 20 385 44Q475 54 476 150L438 282Q370 340 290 284Z" fill="url(#skin)" stroke="#e4b5aa" stroke-width="5"/>
+ <path d="M230 160Q210 75 275 37L260 115 320 38 342 5 370 48 420 15 455 65 510 82 486 178 452 130 420 148 390 108 365 165 340 114 310 169 280 130 250 190Z" fill="#10182a" stroke="#557cc4" stroke-width="7"/>
+ <path d="M285 195 330 205 300 218Z M385 208 430 191 410 220Z" fill="#07101e"/>
+ <path d="M310 252Q360 270 415 244" fill="none" stroke="#713f54" stroke-width="6" stroke-linecap="round"/>
+ <path d="M220 360Q130 410 25 470L-25 620 65 670 185 545 270 470Z" fill="url(#coat)" stroke="#315a9a" stroke-width="7"/>
+ <path d="M468 360Q570 370 680 455L745 570 690 625 540 510 430 455Z" fill="url(#coat)" stroke="#315a9a" stroke-width="7"/>
+ <path d="M-20 600Q45 520 125 475L170 500 80 670Z" fill="#1b386d"/>
+ <path d="M680 560Q595 475 525 446L488 480 620 620Z" fill="#1b386d"/>
+ <path d="M185 380Q125 425 80 520M500 385Q580 430 650 505" fill="none" stroke="#63cfff" stroke-width="9" opacity=".65"/>
+</g>
+<rect width="1400" height="760" fill="url(#sky)" opacity=".12"/>
+</svg>
