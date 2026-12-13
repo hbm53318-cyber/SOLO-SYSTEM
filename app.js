@@ -557,6 +557,13 @@ boot();
     {id:"jiraiya",name:"جيرايا",world:"Naruto",mark:"巻",style:"التعلم والتوجيه",unlock:"المستوى 12 و 15 إنجازًا",open:s=>s.level>=12&&s.done>=15},
     {id:"unknown",name:"???",world:"ملف سري",mark:"?",style:"أسلوب مجهول — لم يتم الكشف عنه",unlock:"رتبة SS و 20,000 XP و 100 إنجاز",open:s=>(rankWeight[s.rank]||0)>=6&&s.xp>=20000&&s.done>=100}
   ];;
+  // Verified portrait uploads; unconfirmed and UI-reference images are intentionally excluded.
+  const characterPortraits={
+    jinwoo:"./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    kakashi:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    naruto:"./character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    yami:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg"
+  };
   let settings = null;
   let introPlayed = false;
   let previousLevel = null;
@@ -753,18 +760,11 @@ boot();
       tanjiro:[3,0],ichigo:[2,1],cha:[1,2],igris:[2,2],
       beru:[3,2],thomas:[2,0],jiraiya:[0,1],unknown:[3,2]
     };
-    // Verified portrait uploads: only map images whose character identity is clear.
-    const characterPortraits={
-      jinwoo:"./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
-      kakashi:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
-      naruto:"./character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
-      yami:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg"
-    };
     const renderCard=(c,compact=false)=>{
       const isOpen=open.some(x=>x.id===c.id),isSelected=mentor.id===c.id;
       const slot=portraitSlots[c.id]||[0,0];
       const position=(slot[0]*100/3).toFixed(2)+"% "+(slot[1]*50).toFixed(0)+"%";
-      const portrait=characterPortraits[c.id];
+      const portrait=isOpen?characterPortraits[c.id]:null;
       const portraitStyle=portrait?'background-image:url("'+portrait+'");background-size:cover;background-position:center;background-repeat:no-repeat;':'background-position:'+position+';';
       return '<button type="button" class="'+(compact?"solo-portrait-card":"solo-side-character")+(isSelected?" active":"")+(isOpen?"":" locked")+'" data-hud-character="'+c.id+'" '+(isOpen?"":"disabled")+'>'+
         '<span class="solo-character-mark" style="'+portraitStyle+'"></span><span class="solo-character-label"><b>'+escapeHtml(c.name)+'</b><small>'+(isOpen?(isSelected?"المرشد الحالي":c.world):"مغلق · "+c.unlock)+'</small></span>'+
@@ -871,8 +871,9 @@ boot();
     roster.innerHTML=characters.map(c=>{
       const isOpen=openIds.has(c.id),isSelected=settings.character===c.id;
       const shownName=c.id==="unknown"&&!isOpen?"ملف مجهول":c.name;
+      const portrait=isOpen?characterPortraits[c.id]:null;
       return '<button type="button" class="anime-character-card '+(isOpen?"":"locked")+' '+(isSelected?"selected":"")+'" data-character="'+c.id+'" '+(isOpen?"":"disabled")+'>'+
-        '<span class="character-portrait '+(isOpen?"":"sealed")+'" '+(characterPortraits[c.id]?'style="background-image:url(\''+characterPortraits[c.id]+'\');background-size:cover;background-position:center;background-repeat:no-repeat"':'')+'><b '+(characterPortraits[c.id]?'style="display:none"':'')+'>'+((c.id==="unknown"&&!isOpen)?"?":c.mark)+'</b><i></i></span>'+
+        '<span class="character-portrait '+(isOpen?"":"sealed")+'" '+(portrait?'style="background-image:url(\''+portrait+'\');background-size:cover;background-position:center;background-repeat:no-repeat"':'')+'><b '+(portrait?'style="display:none"':'')+'>'+((c.id==="unknown"&&!isOpen)?"?":c.mark)+'</b><i></i></span>'+
         '<span class="character-info"><b>'+shownName+'</b><small>'+c.world+'</small><em>'+c.style+'</em>'+
         '<strong>'+(isOpen?(isSelected?"المرشد الحالي":"متاح للاختيار"):"مغلق · "+c.unlock)+'</strong></span></button>';
     }).join("");
