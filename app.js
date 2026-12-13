@@ -32,6 +32,7 @@ function setMessage(id, msg, bad=false) {
 }
 function show(view) {
   ["authView","onboardingView","dashboardView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
+  document.body.classList.toggle("solo-dashboard-live", view === "dashboardView");
 }
 function showSystemToast(message) {
   if (window.SoloAnime && window.SoloAnime.notify(message)) return;
@@ -419,6 +420,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   $("inventoryList").innerHTML = inventory.length ? inventory.map(x=>'<span class="collection-chip">◈ '+escapeHtml(x.item_name)+'<small>'+escapeHtml(x.item_type)+'</small></span>').join("") : '<span class="muted small">المقتنيات التجميلية هتظهر هنا مع تقدمك.</span>';
   $("animeToggle").textContent = profile.anime_mode ? "✦ إيقاف وضع الأنمي" : "✦ تفعيل وضع الأنمي";
   if (window.SoloAnime) window.SoloAnime.applyMode(!!profile.anime_mode,{silent:true}); else document.body.classList.toggle("anime-mode",!!profile.anime_mode);
+  if (window.SoloAnime) window.SoloAnime.mountGameHUD();
 }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -534,18 +536,27 @@ boot();
   const PREF_PREFIX = "solo_anime_v2_";
   const rankWeight = {E:0,D:1,C:2,B:3,A:4,S:5,SS:6,SSS:7};
   const characters = [
-    {id:"jinwoo",name:"سونغ جين وو",world:"Solo Leveling",mark:"影",style:"تطور تدريجي وقيادة هادئة",unlock:"متاح من البداية",open:()=>true},
+    {id:"jinwoo",name:"سونغ جين وو",world:"Solo Leveling",mark:"影",style:"التطور التدريجي وقيادة هادئة",unlock:"متاح من البداية",open:()=>true},
+    {id:"naruto",name:"ناروتو أوزوماكي",world:"Naruto",mark:"忍",style:"الاستمرارية وروح الفريق",unlock:"المستوى 2 و 100 XP",open:s=>s.level>=2&&s.xp>=100},
+    {id:"zoro",name:"رورونوا زورو",world:"One Piece",mark:"三",style:"الثبات والتوازن والانضباط",unlock:"المستوى 4 و 250 XP",open:s=>s.level>=4&&s.xp>=250},
+    {id:"asta",name:"أستا",world:"Black Clover",mark:"黒",style:"المثابرة والاستمرارية",unlock:"المستوى 5 و 350 XP",open:s=>s.level>=5&&s.xp>=350},
+    {id:"nami",name:"نامي",world:"One Piece",mark:"航",style:"الرشاقة والتوازن",unlock:"المستوى 4 و 300 XP",open:s=>s.level>=4&&s.xp>=300},
+    {id:"kakashi",name:"كاكاشي هاتاكي",world:"Naruto",mark:"雷",style:"التخطيط والتركيز والتناسق",unlock:"المستوى 6 و 550 XP",open:s=>s.level>=6&&s.xp>=550},
+    {id:"goku",name:"سون غوكو",world:"Dragon Ball",mark:"悟",style:"القوة الشاملة والتحمل",unlock:"المستوى 7 و 800 XP",open:s=>s.level>=7&&s.xp>=800},
+    {id:"vegeta",name:"فيجيتا",world:"Dragon Ball",mark:"王",style:"الانضباط والتدرج",unlock:"رتبة B و 1,500 XP",open:s=>(rankWeight[s.rank]||0)>=3&&s.xp>=1500},
+    {id:"luffy",name:"مونكي دي لوفي",world:"One Piece",mark:"☠",style:"الحركة والتناسق والتحمل",unlock:"المستوى 7 و 900 XP",open:s=>s.level>=7&&s.xp>=900},
+    {id:"yami",name:"يامي سوكيهيرو",world:"Black Clover",mark:"闇",style:"القوة الوظيفية والثبات والتحكم",unlock:"رتبة B و 1,200 XP",open:s=>(rankWeight[s.rank]||0)>=3&&s.xp>=1200},
+    {id:"noelle",name:"نويل سيلفا",world:"Black Clover",mark:"水",style:"الثبات والتحكم والتوازن",unlock:"رتبة C و 900 XP",open:s=>(rankWeight[s.rank]||0)>=2&&s.xp>=900},
+    {id:"tanjiro",name:"كامادو تانجيرو",world:"Demon Slayer",mark:"水",style:"التنفس والإيقاع والتحمل",unlock:"المستوى 8 و 1,200 XP",open:s=>s.level>=8&&s.xp>=1200},
+    {id:"ichigo",name:"إيتشيغو كوروساكي",world:"Bleach",mark:"斬",style:"الحركة الشاملة والقوة الوظيفية",unlock:"رتبة A و 2,500 XP",open:s=>(rankWeight[s.rank]||0)>=4&&s.xp>=2500},
+    {id:"mikasa",name:"ميكاسا أكرمان",world:"Attack on Titan",mark:"⚔",style:"الرشاقة والتوازن والتحكم",unlock:"رتبة B و 1,400 XP",open:s=>(rankWeight[s.rank]||0)>=3&&s.xp>=1400},
     {id:"cha",name:"تشا هاي إن",world:"Solo Leveling",mark:"刃",style:"الدقة والتركيز والتوازن",unlock:"المستوى 5 أو 400 XP",open:s=>s.level>=5||s.xp>=400},
     {id:"igris",name:"إيغريس",world:"Solo Leveling",mark:"♜",style:"الانضباط والثبات",unlock:"رتبة A و 2,500 XP",open:s=>(rankWeight[s.rank]||0)>=4&&s.xp>=2500},
     {id:"beru",name:"بيرو",world:"Solo Leveling",mark:"蟻",style:"الحماس والاستمرارية",unlock:"رتبة S و 6,000 XP و 20 إنجازًا",open:s=>(rankWeight[s.rank]||0)>=5&&s.xp>=6000&&s.done>=20},
     {id:"thomas",name:"توماس أندريه",world:"Solo Leveling",mark:"拳",style:"الثقة والعمل المنظم",unlock:"رتبة S و 4,500 XP",open:s=>(rankWeight[s.rank]||0)>=5&&s.xp>=4500},
-    {id:"zoro",name:"رورونوا زورو",world:"One Piece",mark:"三",style:"الالتزام وتقسيم الهدف",unlock:"المستوى 8 و 700 XP",open:s=>s.level>=8&&s.xp>=700},
-    {id:"asta",name:"أستا",world:"Black Clover",mark:"黒",style:"المثابرة بعد التعثر",unlock:"رتبة B و 1,200 XP",open:s=>(rankWeight[s.rank]||0)>=3&&s.xp>=1200},
-    {id:"naruto",name:"ناروتو أوزوماكي",world:"Naruto",mark:"忍",style:"الاستمرارية وروح الفريق",unlock:"المستوى 10 و 1,800 XP",open:s=>s.level>=10&&s.xp>=1800},
     {id:"jiraiya",name:"جيرايا",world:"Naruto",mark:"巻",style:"التعلم والتوجيه",unlock:"المستوى 12 و 15 إنجازًا",open:s=>s.level>=12&&s.done>=15},
-    {id:"kakashi",name:"كاكاشي هاتاكي",world:"Naruto",mark:"雷",style:"التخطيط والتركيز",unlock:"1,500 XP و 10 إنجازات",open:s=>s.xp>=1500&&s.done>=10},
     {id:"unknown",name:"???",world:"ملف سري",mark:"?",style:"أسلوب مجهول — لم يتم الكشف عنه",unlock:"رتبة SS و 20,000 XP و 100 إنجاز",open:s=>(rankWeight[s.rank]||0)>=6&&s.xp>=20000&&s.done>=100}
-  ];
+  ];;
   let settings = null;
   let introPlayed = false;
   let previousLevel = null;
@@ -646,6 +657,83 @@ boot();
     }
     renderHero();
   }
+  function mountGameHUD(){
+    const dashboard=$("dashboardView");
+    if(!dashboard) return;
+    if(!$("soloGameHUD")){
+      dashboard.insertAdjacentHTML("afterbegin",
+        '<section id="soloGameHUD" class="solo-game-hud" aria-label="لوحة SOLO-SYSTEM الرئيسية">'+
+          '<header class="solo-game-header">'+
+            '<div class="solo-user-chip"><span class="solo-user-emblem">SS</span><span><b id="soloHudPlayer">PLAYER</b><small><i></i> SYSTEM ONLINE</small></span><strong id="soloHudLevel">LV. 01</strong><b id="soloHudRank" class="solo-rank-tag">E</b></div>'+
+            '<div class="solo-game-brand"><b>SOLO-SYSTEM</b><small>UNLOCK YOUR TRUE POTENTIAL</small></div>'+
+            '<div class="solo-resource-bar"><span><i>✧</i><b id="soloHudXP">0</b><small>XP</small></span><span><i>◈</i><b id="soloHudDone">0</b><small>إنجاز</small></span><button type="button" data-hud-open="settings" aria-label="الإعدادات">⚙</button><button type="button" data-hud-logout aria-label="تسجيل الخروج">↗</button></div>'+
+          '</header>'+
+          '<div class="solo-game-layout">'+
+            '<aside class="solo-roster-panel"><div class="solo-panel-heading"><b>♟ قائمة الشخصيات</b><small id="soloSideCount">1 مفتوح</small></div><div id="soloSideRoster" class="solo-side-roster"></div></aside>'+
+            '<section class="solo-feature-stage"><div class="solo-stage-art"></div><div class="solo-stage-vignette"></div><div class="solo-stage-topline"><span>✦ SYSTEM MENTOR</span><span id="soloStageRank">RANK E</span></div><div class="solo-stage-copy"><small id="soloStageWorld">SOLO LEVELING</small><h1 id="soloMentorName">سونغ جين وو</h1><p id="soloMentorStyle">التطور التدريجي وقيادة هادئة</p><div class="solo-stage-quote" id="soloMentorQuote">كل خطوة ثابتة تفتح لك مستوى جديدًا.</div><button type="button" class="solo-start-button" data-hud-jump="questList"><span>⚔</span> ابدأ التدريب <i>←</i></button></div><div class="solo-stage-burst">AWAKEN<br><b>YOUR POWER</b></div></section>'+
+            '<aside class="solo-info-panel"><section class="solo-info-card solo-power-card"><div class="solo-info-title"><span>قوة اللاعب</span><b>✦</b></div><strong id="soloHudPower">0 XP</strong><div class="solo-mini-stats"><span>المستوى <b id="soloHudLevelSide">1</b></span><span>الرتبة <b id="soloHudRankSide">E</b></span><span>الإنجازات <b id="soloHudDoneSide">0</b></span></div></section><section class="solo-info-card"><div class="solo-info-title"><span>مميزات المسار</span><b>✓</b></div><div id="soloPathBars" class="solo-path-bars"></div></section><section class="solo-info-card solo-mission-card"><div class="solo-info-title"><span>المهمة الحالية</span><b>★</b></div><p id="soloMissionLabel">ابدأ أول جلسة تدريبية لك.</p><button type="button" data-hud-jump="questList">عرض خطة التدريب</button></section></aside>'+
+          '</div>'+
+          '<div class="solo-character-strip-wrap"><div class="solo-strip-heading"><b>اختر مرشدك</b><small>الشخصيات المتاحة والمقفولة</small></div><div id="soloBottomRoster" class="solo-character-strip"></div></div>'+
+          '<nav class="solo-game-nav" aria-label="تنقل النظام"><button type="button" data-hud-jump="profileSummary"><span>♙</span><b>الملف الشخصي</b></button><button type="button" data-hud-jump="questList"><span>⚒</span><b>التدريب</b></button><button type="button" data-hud-jump="challengeList"><span>♜</span><b>المهام</b></button><button type="button" data-hud-jump="titleList"><span>🏆</span><b>الإنجازات</b></button><button type="button" data-hud-jump="inventoryList"><span>▣</span><b>المتجر</b></button><button type="button" data-hud-open="characters"><span>⚙</span><b>الإعدادات</b></button></nav>'+
+        '</section>');
+      if(!window.__soloHudBound){
+        document.addEventListener("click",event=>{
+          const pick=event.target.closest("[data-hud-character]");
+          if(pick && !pick.disabled){
+            settings.character=pick.dataset.hudCharacter;
+            saveSettings();
+            notify("تم اختيار "+selectedCharacter().name+" كمرشد للنظام");
+            return;
+          }
+          const jump=event.target.closest("[data-hud-jump]");
+          if(jump){
+            const target=$(jump.dataset.hudJump);
+            if(target){target.scrollIntoView({behavior:"smooth",block:"center"});const section=target.closest("section,aside");section?.classList.add("solo-target-glow");setTimeout(()=>section?.classList.remove("solo-target-glow"),1100);}
+            return;
+          }
+          const open=event.target.closest("[data-hud-open]");
+          if(open){openSettings(open.dataset.hudOpen);return;}
+          if(event.target.closest("[data-hud-logout]")) $("logoutBtn")?.click();
+        });
+        window.__soloHudBound=true;
+      }
+    }
+    renderGameHUD();
+  }
+  function renderGameHUD(){
+    if(!$("soloGameHUD")) return;
+    const s=currentStats(), mentor=selectedCharacter(), open=unlockedCharacters();
+    const goal=normalizedGoalAttributes(profile?.player_goal);
+    $("soloHudPlayer").textContent=profile?.display_name||"PLAYER";
+    $("soloHudLevel").textContent="LV. "+String(s.level).padStart(2,"0");
+    $("soloHudRank").textContent=s.rank;
+    $("soloHudXP").textContent=s.xp.toLocaleString("en-US");
+    $("soloHudDone").textContent=s.done.toLocaleString("en-US");
+    $("soloHudPower").textContent=s.xp.toLocaleString("en-US")+" XP";
+    $("soloHudLevelSide").textContent=s.level;
+    $("soloHudRankSide").textContent=s.rank;
+    $("soloHudDoneSide").textContent=s.done;
+    $("soloSideCount").textContent=open.length+" / "+characters.length+" مفتوح";
+    $("soloStageRank").textContent="RANK "+s.rank;
+    $("soloStageWorld").textContent=mentor.world.toUpperCase();
+    $("soloMentorName").textContent=mentor.name;
+    $("soloMentorStyle").textContent=mentor.style;
+    $("soloMentorQuote").textContent=mentor.id==="yami"?"القوة الحقيقية تبدأ بالثبات والتحكم، خطوة وراء خطوة.":"كل خطوة ثابتة تفتح لك مستوى جديدًا. خليك مستمر بإيقاع يناسبك.";
+    const sorted=[mentor,...characters.filter(c=>c.id!==mentor.id)].slice(0,7);
+    const renderCard=(c,compact=false)=>{
+      const isOpen=open.some(x=>x.id===c.id),isSelected=mentor.id===c.id;
+      const mark=c.id==="unknown"&&!isOpen?"?":c.mark;
+      return '<button type="button" class="'+(compact?"solo-portrait-card":"solo-side-character")+(isSelected?" active":"")+(isOpen?"":" locked")+'" data-hud-character="'+c.id+'" '+(isOpen?"":"disabled")+'>'+
+        '<span class="solo-character-mark">'+mark+'</span><span class="solo-character-label"><b>'+escapeHtml(c.name)+'</b><small>'+(isOpen?(isSelected?"المرشد الحالي":c.world):"مغلق · "+c.unlock)+'</small></span>'+
+        (isOpen?'<em>'+(isSelected?"✓":s.rank)+'</em>':'<i>▣</i>')+'</button>';
+    };
+    $("soloSideRoster").innerHTML=sorted.map(c=>renderCard(c,false)).join("");
+    $("soloBottomRoster").innerHTML=characters.slice(0,14).map(c=>renderCard(c,true)).join("");
+    const values=[["القوة",goal.strength],["السرعة",goal.speed],["التحمل",goal.endurance],["التوازن",goal.balance],["المرونة",goal.mobility],["التركيز",goal.focus]];
+    $("soloPathBars").innerHTML=values.map(([label,value])=>'<div class="solo-path-row"><span>'+label+'</span><div><i style="width:'+(Math.max(0,Math.min(5,value))*20)+'%"></i></div><b>'+Math.max(0,Math.min(5,value))+'/5</b></div>').join("");
+    const activeQuest=quests.find(q=>String(q.title||"").startsWith("SOLO TRAINING"));
+    $("soloMissionLabel").textContent=activeQuest?String(activeQuest.title).replace(/^SOLO TRAINING\s*•\s*/,"")+" — متاحة في خطة التدريب":"لا توجد جلسة نشطة حاليًا. جدّد خطة التدريب من لوحة التدريب.";
+  }
   function bindSettings(){
     $("animeSettings").addEventListener("click",event=>{
       const close=event.target.closest("[data-anime-close]");
@@ -717,6 +805,7 @@ boot();
     $("animeAvatarCaption").textContent=settings.avatar==="shadow"?"SHADOW AVATAR":"AWAKENED PLAYER";
     $("animeCharacterCount").textContent=open.length+" / "+characters.length+" مفتوح";
     renderSettings();
+    renderGameHUD();
     renderSecretRanks(s);
     if(previousLevel!==null && s.level>previousLevel && document.body.classList.contains("anime-mode")) showLevelUp(s.level);
     previousLevel=s.level;
@@ -759,7 +848,6 @@ boot();
     }).join("");
   }
   function openSettings(section){
-    if(!document.body.classList.contains("anime-mode")) return;
     mountHero();
     $("animeSettings").classList.add("open");
     $("animeSettings").setAttribute("aria-hidden","false");
@@ -859,6 +947,7 @@ boot();
   document.addEventListener("DOMContentLoaded",()=>{settings=readSettings();});
   const api={
     applyMode,
+    mountGameHUD,
     closeMode,
     notify,
     runIntro,
