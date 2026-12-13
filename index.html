@@ -54,6 +54,44 @@
           <label class="choice"><input type="checkbox" name="goal" value="wellbeing" checked><span>🌙 روتين وراحة</span></label>
           <label class="choice"><input type="checkbox" name="goal" value="creative"><span>🎨 الإبداع</span></label>
         </div></fieldset>
+        <fieldset class="wide player-goal-field">
+          <legend>🎯 هدف اللاعب</legend>
+          <label>هدفك الشخصي
+            <input id="playerGoalText" maxlength="180" placeholder="مثلاً: أطور لياقتي وتوازني وتركيزي بالتدريج">
+          </label>
+          <p class="goal-safe-note">التقدم هنا مهارات وعادات تختار تطويرها، وليس شكل الجسم أو مقاسات. الراحة والتعافي جزء من الخطة.</p>
+          <div class="anime-goal-builder" id="animeGoalBuilder">
+            <div class="goal-builder-heading">
+              <div><b>اختر مسارًا مستوحى من شخصية أنمي</b><small>دي أهداف مهارية داخل النظام، وليست وعدًا بالحصول على جسم الشخصية.</small></div>
+              <span class="goal-mode-tag">ANIME GOAL</span>
+            </div>
+            <input type="hidden" id="playerGoalMode" value="general">
+            <input type="hidden" id="playerGoalTemplate" value="balanced">
+            <div class="goal-template-grid">
+              <button type="button" class="goal-template-card" data-goal-template="goku"><b>悟空</b><strong>مسار جوكو</strong><small>قوة وظيفية · سرعة · تحمل</small></button>
+              <button type="button" class="goal-template-card" data-goal-template="zoro"><b>三</b><strong>مسار زورو</strong><small>توازن · تحمل · تناسق</small></button>
+              <button type="button" class="goal-template-card" data-goal-template="asta"><b>黒</b><strong>مسار أستا</strong><small>استمرارية · تحمل · تركيز</small></button>
+              <button type="button" class="goal-template-card" data-goal-template="naruto"><b>忍</b><strong>مسار ناروتو</strong><small>رشاقة · تحمل · ثبات</small></button>
+              <button type="button" class="goal-template-card" data-goal-template="kakashi"><b>雷</b><strong>مسار كاكاشي</strong><small>تركيز · توازن · تناسق</small></button>
+              <button type="button" class="goal-template-card" data-goal-template="custom"><b>＋</b><strong>شخصيتي الخاصة</strong><small>وزّع نقاط التطوير بنفسك</small></button>
+            </div>
+            <div id="goalTemplatePreview" class="goal-template-preview" aria-live="polite">اختار مسارًا لعرض أولويات التطوير.</div>
+            <div id="customGoalFields" class="custom-goal-fields" hidden>
+              <label>اسم شخصيتك<input id="customGoalName" maxlength="40" placeholder="اكتب اسمًا لشخصيتك"></label>
+              <div class="goal-points-header"><b>وزّع 20 نقطة تركيز</b><span id="goalPointsCount">20 / 20</span></div>
+              <div class="goal-attribute-grid">
+                <label>سرعة الحركة <output data-goal-value="speed">3</output><input type="range" min="0" max="5" step="1" value="3" data-goal-attr="speed"></label>
+                <label>القوة الوظيفية <output data-goal-value="functional_strength">3</output><input type="range" min="0" max="5" step="1" value="3" data-goal-attr="functional_strength"></label>
+                <label>التحمل <output data-goal-value="endurance">3</output><input type="range" min="0" max="5" step="1" value="3" data-goal-attr="endurance"></label>
+                <label>المرونة والحركة <output data-goal-value="mobility">3</output><input type="range" min="0" max="5" step="1" value="3" data-goal-attr="mobility"></label>
+                <label>التوازن والتناسق <output data-goal-value="balance">3</output><input type="range" min="0" max="5" step="1" value="3" data-goal-attr="balance"></label>
+                <label>التركيز <output data-goal-value="focus">3</output><input type="range" min="0" max="5" step="1" value="3" data-goal-attr="focus"></label>
+                <label>التعافي والراحة <output data-goal-value="recovery">2</output><input type="range" min="0" max="5" step="1" value="2" data-goal-attr="recovery"></label>
+              </div>
+              <p class="goal-safe-note">المستويات من 0 إلى 5 تعبر عن أولوياتك داخل الخطة، وليست قياسًا لقدرات جسمك. لا توجد عقوبة على الراحة.</p>
+            </div>
+          </div>
+        </fieldset>
         <fieldset class="wide"><legend>المعدات المتاحة في البيت (اختياري)</legend><div class="choice-grid">
           <label class="choice"><input type="checkbox" name="equipment" value="bodyweight"><span>بدون معدات</span></label>
           <label class="choice"><input type="checkbox" name="equipment" value="dumbbells"><span>دمبل</span></label>
@@ -77,7 +115,7 @@
         <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">DAILY MISSIONS</div><h2>مهام اليوم</h2></div><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div><div id="questList" class="quest-list"></div></section>
         <aside class="side-stack">
           <section class="panel glass quote-panel"><div class="section-eyebrow">SYSTEM MESSAGE</div><div class="quote-mark">“</div><h3 id="quoteText">التقدم الحقيقي هو إنك ترجع وتحاول تاني.</h3><small>رسالة النظام اليومية</small></section>
-          <section class="panel glass"><div class="section-eyebrow">PLAYER PROFILE</div><h3>إعدادات اللاعب</h3><div id="profileSummary" class="profile-summary"></div><button id="editProfileBtn" class="outline-btn full">تعديل الملف</button></section>
+          <section class="panel glass"><div class="section-eyebrow">PLAYER PROFILE</div><h3>إعدادات اللاعب</h3><div id="profileSummary" class="profile-summary"></div><button id="editProfileBtn" class="outline-btn full">تعديل البيانات والهدف</button></section>
         </aside>
       </div>
       <section class="panel glass history-panel"><div class="panel-head"><div><div class="section-eyebrow">RECENT RECORDS</div><h2>سجل الإنجازات</h2></div></div><div id="historyList" class="history-list"><p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p></div></section>
