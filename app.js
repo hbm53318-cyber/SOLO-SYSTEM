@@ -140,7 +140,7 @@ function setGoalForm(goal){
 function refreshGoalBuilder(){
   const mode=$("playerGoalMode").value, template=$("playerGoalTemplate").value;
   document.querySelectorAll("[data-goal-template]").forEach(button=>{
-    const selected=mode==="custom"?button.dataset.goalTemplate==="custom":mode==="template"&&button.dataset.goalTemplate===template;
+    const selected=mode==="custom"?button.dataset.goalTemplate==="custom":mode==="general"?button.dataset.goalTemplate==="general":mode==="template"&&button.dataset.goalTemplate===template;
     button.classList.toggle("selected",selected);
     button.setAttribute("aria-pressed",String(selected));
   });
@@ -185,6 +185,9 @@ function bindPlayerGoalControls(){
     if(template==="custom"){
       $("playerGoalMode").value="custom";
       $("playerGoalTemplate").value="custom";
+    }else if(template==="general"){
+      $("playerGoalMode").value="general";
+      $("playerGoalTemplate").value="balanced";
     }else{
       $("playerGoalMode").value="template";
       $("playerGoalTemplate").value=template;
