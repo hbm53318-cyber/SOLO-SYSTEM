@@ -54,6 +54,13 @@
           <label class="choice"><input type="checkbox" name="goal" value="wellbeing" checked><span>🌙 روتين وراحة</span></label>
           <label class="choice"><input type="checkbox" name="goal" value="creative"><span>🎨 الإبداع</span></label>
         </div></fieldset>
+        <fieldset class="wide mentor-picker-field">
+          <legend>اختر مرشد رحلتك</legend>
+          <p class="muted small">كل مرشد له أسلوب مختلف في تنظيم المهام والتعلّم. الصور المختارة تظهر في بطاقة الاختيار وفي لوحة المرشد.</p>
+          <input type="hidden" id="mentorId" value="jinwoo">
+          <div id="mentorChooser" class="mentor-grid" aria-live="polite"></div>
+          <p id="mentorPickerNote" class="mentor-picker-note" aria-live="polite">مرشدك الحالي: سونغ جين وو.</p>
+        </fieldset>
         <fieldset class="wide"><legend>المعدات المتاحة في البيت (اختياري)</legend><div class="choice-grid">
           <label class="choice"><input type="checkbox" name="equipment" value="bodyweight"><span>بدون معدات</span></label>
           <label class="choice"><input type="checkbox" name="equipment" value="dumbbells"><span>دمبل</span></label>
@@ -73,6 +80,24 @@
         <article class="stat-card glass"><span class="stat-label">المهام المكتملة</span><strong id="completedValue">0</strong><small>إنجاز وراء إنجاز</small></article>
         <article class="stat-card glass"><span class="stat-label">أيام النشاط</span><strong id="activeDaysValue">0</strong><small>كل خطوة محسوبة</small></article>
       </div>
+      <section id="mentorPanel" class="mentor-panel glass" aria-label="مرشد النظام">
+        <div class="mentor-panel-image"><img id="mentorHeroImage" src="../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg" alt="سونغ جين وو" loading="lazy"></div>
+        <div class="mentor-panel-copy">
+          <div class="section-eyebrow" id="mentorWorldLabel">SOLO LEVELING</div>
+          <h2 id="mentorHeroName">سونغ جين وو</h2>
+          <p id="mentorHeroStyle">التدرّج الهادئ وبناء العادات خطوة بخطوة</p>
+          <blockquote id="mentorQuote">مش مطلوب منك تبقى كامل النهارده؛ اختار خطوة واحدة تقدر تكملها.</blockquote>
+          <small id="mentorUnlockStatus" class="mentor-unlock-status">مرشدك الحالي</small>
+          <div class="mentor-panel-actions">
+            <button id="mentorDailyChallengeBtn" class="primary-btn" type="button">أضف تحدي المرشد اليومي · 10 XP</button>
+            <button id="changeMentorBtn" class="outline-btn" type="button">تغيير المرشد</button>
+          </div>
+        </div>
+      </section>
+      <section class="weekly-overview glass" aria-label="ملخص الأسبوع">
+        <div class="weekly-overview-copy"><div class="section-eyebrow">WEEKLY BALANCE</div><h3>ميزان الأسبوع</h3><p id="weeklySummary" class="muted small">جاري حساب الأيام التي سُجّل فيها إنجاز.</p><small>اليوم بدون تسجيل مش معناه تأخّر؛ الراحة والمساحة الشخصية جزء من التوازن.</small></div>
+        <div id="weeklyDays" class="weekly-days" aria-live="polite"></div>
+      </section>
       <div class="content-grid">
         <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">DAILY MISSIONS</div><h2>مهام اليوم</h2></div><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div><div id="questList" class="quest-list"></div></section>
         <aside class="side-stack">
