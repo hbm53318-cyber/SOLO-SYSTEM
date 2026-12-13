@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://harhulwvgdvavpjvyqma.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ipijpYAr5uiKiO0jVbZhow_UekFxbRi";
 const $ = (id) => document.getElementById(id);
-let session = null, profile = null, stats = null, quests = [], completions = [];
+let session = null, profile = null, stats = null, quests = [], completions = [], trainingWeekCompletions = [];
 let loginMode = false;
 
 const quotes = [
@@ -113,6 +113,15 @@ const PLAYER_GOAL_ATTRIBUTES = [
   ["focus","التركيز"],
   ["recovery","التعافي والراحة"]
 ];
+
+const PLAYER_GOAL_OFFICIAL_LINKS = {
+  goku:"https://en.dragon-ball-official.com/news/01_3181.html",
+  zoro:"https://the-one-piece.net/en/index.html",
+  asta:"https://www.bclover.jp/en/character/asta.php",
+  naruto:"https://naruto-official.com/en/anime/naruto1?nolangsuggestion=1",
+  kakashi:"https://naruto-official.com/en/anime/naruto1?nolangsuggestion=1"
+};
+
 const PLAYER_GOAL_BALANCED = {speed:3,functional_strength:3,endurance:3,mobility:3,balance:3,focus:3,recovery:2};
 const PLAYER_GOAL_PRESETS = {
   balanced:{name:"مسار التوازن الشامل",summary:"توزيع متوازن بين الحركة والقوة الوظيفية والتركيز والتعافي",attributes:{...PLAYER_GOAL_BALANCED}},
@@ -161,6 +170,12 @@ function refreshGoalBuilder(){
   }else{
     $("goalTemplatePreview").textContent="اختار مسارًا لعرض أولويات التطوير.";
   }
+  const officialLink=$("goalCharacterOfficialLink");
+  const officialUrl=mode==="template"?PLAYER_GOAL_OFFICIAL_LINKS[template]:null;
+  if(officialLink){
+    officialLink.href=officialUrl||"#";
+    officialLink.hidden=!officialUrl;
+  }
 }
 function readPlayerGoalForm(){
   const mode=$("playerGoalMode").value;
@@ -206,21 +221,86 @@ function bindPlayerGoalControls(){
   bindGoalFormReady=true;
   refreshGoalBuilder();
 }
-function defaultMissions(goals, place) {
-  const list = [];
-  if (goals.includes("study")) list.push({title:"جلسة تركيز قصيرة",description:"اختار جزءًا صغيرًا واشتغل عليه بهدوء.",category:"study",difficulty:"easy",xp_reward:10});
-  if (goals.includes("movement")) list.push({title:"حركة خفيفة تناسب يومك",description:"نشاط مريح وآمن حسب وقتك وقدرتك، وخد راحة لو احتجت.",category:"movement",difficulty:"easy",xp_reward:10});
-  if (goals.includes("wellbeing")) list.push({title:"رتّب وقت الراحة",description:"جهّز روتين هادي يساعدك تفصل قبل النوم.",category:"wellbeing",difficulty:"easy",xp_reward:10});
-  if (goals.includes("skill")) list.push({title:"تعلّم حاجة جديدة",description:"خصص وقتًا بسيطًا لمهارة بتحبها.",category:"skill",difficulty:"easy",xp_reward:10});
-  if (goals.includes("creative")) list.push({title:"مهمة إبداعية",description:"اكتب أو ارسم أو اصنع فكرة صغيرة.",category:"personal",difficulty:"easy",xp_reward:10});
-  if (!list.length) list.push({title:"خطوة صغيرة لنفسك",description:"اختار حاجة مفيدة تقدر تنجزها النهارده.",category:"personal",difficulty:"easy",xp_reward:10});
-  return list;
+function normalizedGoalAttributes(goal){
+  const a=goal?.attributes||{};
+  return {
+    speed:Number(a.speed??a.agility??3),
+    strength:Number(a.functional_strength??3),
+    endurance:Number(a.endurance??3),
+    mobility:Number(a.mobility??3),
+    balance:Number(a.balance??3),
+    focus:Number(a.focus??3),
+    recovery:Number(a.recovery??2)
+  };
+}
+function buildTrainingPlan(playerProfile){
+  const place=playerProfile?.training_place||"home";
+  const gym=place==="gym";
+  const sessions=Number(playerProfile?.weekly_activity_target||2)>=3?3:2;
+  const level=playerProfile?.experience_level||"beginner";
+  const goal=normalizedGoalAttributes(playerProfile?.player_goal);
+  const reps=level==="beginner"?"1 set":"1–2 sets";
+  const strengthMove=gym
+    ?"ضغط صدر أو سحب جهاز بمقاومة خفيفة جدًا وتحت إشراف مدرب"
+    :"ضغط حائط أو ضغط مائل على سطح ثابت";
+  const legMove=gym
+    ?"جلوس ووقوف من مقعد أو جهاز أرجل بمقاومة خفيفة وتحت إشراف مدرب"
+    :"قرفصاء لكرسي بمدى مريح";
+  const upper=goal.strength>=goal.speed
+    ? strengthMove+" · "+reps+" × 6–10 تكرارات"
+    : "مشي في المكان بإيقاع مريح · مرتان × 30 ثانية";
+  const lower=goal.balance>=goal.endurance
+    ? legMove+" · "+reps+" × 8 تكرارات"
+    : "رفع الكعب مع الاستناد إلى كرسي · "+reps+" × 8–10";
+  const core=goal.focus>=goal.recovery
+    ? "تمرين الطائر والكلب أو Dead Bug · "+reps+" × 5–6 لكل جانب"
+    : "ثبات جذع قصير ومريح 10–15 ثانية، أو تنفس هادئ";
+  const plan=[
+    {title:"SOLO TRAINING • جلسة A: الجزء العلوي والجذع",description:"إحماء سهل 5 دقائق. "+upper+". "+core+". جسر الحوض · "+reps+" × 8. اختم بحركة كتف هادئة. خليك بعيد عن الإجهاد أو الوصول للفشل.",category:"movement",difficulty:"easy",xp_reward:20},
+    {title:"SOLO TRAINING • جلسة B: الأرجل والتوازن",description:"إحماء سهل 5 دقائق. "+lower+". توازن مع الاستناد لكرسي · مرتان × 10 ثوانٍ لكل جانب. حركة مرونة خفيفة. توقف لو ظهر ألم أو دوخة.",category:"movement",difficulty:"easy",xp_reward:20}
+  ];
+  if(sessions===3) plan.push({
+    title:"SOLO TRAINING • جلسة C: حركة شاملة خفيفة",
+    description:"إحماء سهل 5 دقائق. مشي في المكان 2 × 30 ثانية. "+strengthMove+" · "+reps+" × 6–8. "+core+". مرونة هادئة للكتف والورك. دي جلسة خفيفة وليست اختبار قوة.",
+    category:"movement",difficulty:"easy",xp_reward:20
+  });
+  return plan.map(q=>({...q,user_id:session.user.id}));
+}
+async function replaceTrainingPlan(playerProfile){
+  await api("/rest/v1/player_quests?user_id=eq."+session.user.id+"&title=like.SOLO%20TRAINING%25",{
+    method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({is_active:false})
+  });
+  await api("/rest/v1/player_quests",{
+    method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(buildTrainingPlan(playerProfile))
+  });
+}
+function trainingLockReason(){
+  const entries=trainingWeekCompletions.filter(x=>String(x.player_quests?.title||"").startsWith("SOLO TRAINING"));
+  const dates=[...new Set(entries.map(x=>x.completed_on))].sort();
+  if(dates.includes(localDate())) return "أنجزت جلسة القوة اليوم. اعتبر اليوم انتهى بالتعافي.";
+  const last=dates[dates.length-1];
+  if(last){
+    const gap=Math.floor((Date.parse(localDate()+"T00:00:00Z")-Date.parse(last+"T00:00:00Z"))/86400000);
+    if(gap<2) return "اترك يوم راحة على الأقل بين جلسات القوة.";
+  }
+  if(dates.length>=Math.min(3,Math.max(1,Number(profile?.weekly_activity_target||2)))) return "وصلت لعدد جلساتك المحدد هذا الأسبوع. الراحة جزء من التقدم.";
+  return "";
+}
+async function refreshTrainingPlan(){
+  const button=$("refreshTrainingPlanBtn");
+  if(button){button.disabled=true;button.textContent="جاري ضبط الخطة...";}
+  try{
+    await replaceTrainingPlan(profile);
+    await loadDashboard();
+    showSystemToast("تم تحديث خطة القوة حسب هدفك ومكان التدريب");
+  }catch(err){alert(err.message);}
+  finally{if(button){button.disabled=false;button.textContent="↻ تجديد خطة القوة";}}
 }
 $("profileForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = e.submitter; btn.disabled = true; btn.textContent = "جاري حفظ ملف اللاعب...";
   try {
-    const goals = checkedValues("goal");
+    const goals = ["movement"];
     const payload = {
       user_id: session.user.id,
       display_name: $("displayName").value.trim(),
@@ -233,16 +313,15 @@ $("profileForm").addEventListener("submit", async (e) => {
       updated_at: new Date().toISOString()
     };
     await api("/rest/v1/player_profiles?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
-    const existing = await api("/rest/v1/player_quests?select=id&limit=1");
-    if (!existing.length) {
-      await api("/rest/v1/player_quests",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(defaultMissions(goals,payload.training_place).map(q=>({...q,user_id:session.user.id})))});
-    }
+    await replaceTrainingPlan(payload);
     profile = payload; await loadDashboard();
   } catch(err) { alert(err.message); }
   finally { btn.disabled = false; btn.textContent = "إنشاء ملف اللاعب وبدء الرحلة ←"; }
 });
 async function loadDashboard() {
-  const [p,s,q,c,h,ch,steps,skills,titles,inventory] = await Promise.all([
+  const weekStart=new Date(Date.now()-6*86400000);
+  const weekDate=[weekStart.getFullYear(),String(weekStart.getMonth()+1).padStart(2,"0"),String(weekStart.getDate()).padStart(2,"0")].join("-");
+  const [p,s,q,c,h,ch,steps,skills,titles,inventory,week] = await Promise.all([
     api("/rest/v1/player_profiles?select=*&limit=1"),
     api("/rest/v1/player_stats?select=*&limit=1"),
     api("/rest/v1/player_quests?select=*&is_active=eq.true&order=created_at.asc"),
@@ -252,10 +331,11 @@ async function loadDashboard() {
     api("/rest/v1/challenge_steps?select=*&order=created_at.asc"),
     api("/rest/v1/player_skill_tracks?select=*"),
     api("/rest/v1/player_titles?select=*&order=unlocked_at.desc"),
-    api("/rest/v1/player_inventory?select=*&order=unlocked_at.desc")
+    api("/rest/v1/player_inventory?select=*&order=unlocked_at.desc"),
+    api("/rest/v1/quest_completions?select=completed_on,player_quests(title,category)&completed_on=gte."+weekDate+"&order=completed_on.desc")
   ]);
   profile = p[0]; stats = s[0] || {total_xp:0,level:1,current_rank:"E",completed_quests:0,active_days:0};
-  quests = q || []; completions = c || [];
+  quests = q || []; completions = c || []; trainingWeekCompletions = week || [];
   renderDashboard(h || [], ch || [], steps || [], skills || [], titles || [], inventory || []);
   show("dashboardView"); setConnected(true);
   if (profile?.anime_mode && window.SoloAnime) window.SoloAnime.applyMode(true,{silent:false});
@@ -273,11 +353,16 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   const lines = ["كل خطوة صغيرة بتقربك من هدفك.","اختار مهمة واحدة وابدأ بيها.","التوازن والاستمرارية أهم من الضغط على نفسك."];
   $("dailyLine").textContent = lines[new Date().getDate()%lines.length];
   $("quoteText").textContent = quotes[new Date().getDate()%quotes.length];
-  const icons = {study:"📚",movement:"⚡",wellbeing:"🌙",skill:"🧠",personal:"✦"};
+  const icons = {movement:"⚡",personal:"✦"};
+  const trainingLock=trainingLockReason();
   $("questList").innerHTML = quests.length ? quests.map(q=>{
     const done = completions.some(c=>c.quest_id===q.id);
-    return '<article class="quest-item"><div class="quest-icon">'+(icons[q.category]||"✦")+'</div><div class="quest-info"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.description||"مهمة من اختيارك")+'</small></div><span class="quest-xp">+'+q.xp_reward+' XP</span><button class="complete-btn" data-quest="'+q.id+'" '+(done?'disabled':'')+'>'+(done?'تمت ✓':'إنجاز')+'</button></article>';
-  }).join("") : '<div class="empty-state">مفيش مهام لسه. أضف أول مهمة وابدأ.</div>';
+    const isTraining=String(q.title||"").startsWith("SOLO TRAINING");
+    const locked=isTraining&&!done&&!!trainingLock;
+    const displayTitle=String(q.title||"").replace(/^SOLO TRAINING\\s*•\\s*/,"");
+    return '<article class="quest-item"><div class="quest-icon">'+(icons[q.category]||"✦")+'</div><div class="quest-info"><b>'+escapeHtml(displayTitle)+'</b><small>'+escapeHtml(q.description||"مهمة من اختيارك")+'</small></div><span class="quest-xp">+'+q.xp_reward+' XP</span><button class="complete-btn" data-quest="'+q.id+'" '+(done||locked?'disabled':'')+' title="'+(locked?escapeHtml(trainingLock):"")+'>'+(done?'تمت ✓':locked?'راحة':'إنجاز')+'</button></article>';
+  }).join("") : '<div class="empty-state">مفيش جلسات لسه. اضغط تجديد خطة القوة عشان ننشئها.</div>';
+  $("trainingStatus").textContent=trainingLock||"خطة القوة جاهزة. اترك يوم راحة على الأقل بين الجلسات، وبحد أقصى 2–3 جلسات أسبوعيًا.";
   document.querySelectorAll("[data-quest]").forEach(btn=>btn.addEventListener("click",()=>completeQuest(btn.dataset.quest,btn)));
   const place = {home:"البيت",gym:"الجيم",both:"البيت والجيم",not_sure:"لم يحدد"}[profile.training_place] || "غير محدد";
   const level = {beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم"}[profile.experience_level] || "غير محدد";
@@ -290,10 +375,12 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
     (playerGoal.mode!=="general" ? '<small>'+escapeHtml(playerGoal.name||"مسار الأنمي")+'</small>' : '')+
     '<div class="goal-summary-chips">'+goalAttributes+'</div></div>';
   $("historyList").innerHTML = history.length ? history.map(x=>'<div class="history-item"><span>'+escapeHtml(x.player_quests?.title || "مهمة مكتملة")+'</span><small>+'+x.xp_awarded+' XP · '+x.completed_on+'</small></div>').join("") : '<p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p>';
-  const trackNames = {study:"المعرفة",movement:"النشاط",focus:"التركيز",creativity:"الإبداع",discipline:"الانضباط"};
-  $("skillTrackList").innerHTML = Object.keys(trackNames).map(code=>{
-    const points = skills.find(x=>x.track_code===code)?.points || 0;
-    return '<div class="skill-row"><span>'+trackNames[code]+'</span><div class="skill-track"><i style="width:'+Math.min(100,points%100)+'%"></i></div><b>'+points+'</b></div>';
+  const attributeLabels={speed:"سرعة الحركة",strength:"القوة الوظيفية",endurance:"التحمل",mobility:"المرونة",balance:"التوازن",focus:"التركيز",recovery:"التعافي"};
+  const goalValues=normalizedGoalAttributes(profile.player_goal);
+  $("skillTrackList").innerHTML=Object.entries(attributeLabels).map(([key,label])=>{
+    const raw=key==="strength"?goalValues.strength:goalValues[key];
+    const value=Math.max(0,Math.min(5,Number(raw)||0));
+    return '<div class="skill-row"><span>'+label+'</span><div class="skill-track"><i style="width:'+(value*20)+'%"></i></div><b>'+value+'/5</b></div>';
   }).join("");
   $("challengeList").innerHTML = challenges.length ? challenges.map(ch=>{
     const ownSteps = steps.filter(x=>x.challenge_id===ch.id);
@@ -310,6 +397,11 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 async function completeQuest(id,btn) {
+  const quest=quests.find(x=>x.id===id);
+  if(String(quest?.title||"").startsWith("SOLO TRAINING")){
+    const lock=trainingLockReason();
+    if(lock){alert(lock);return;}
+  }
   btn.disabled = true;
   try {
     await api("/rest/v1/quest_completions",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,quest_id:id,completed_on:localDate()})});
@@ -317,6 +409,7 @@ async function completeQuest(id,btn) {
   } catch(err) { btn.disabled = false; alert(err.message); }
 }
 $("addQuestBtn").addEventListener("click",()=>$("questDialog").showModal());
+$("refreshTrainingPlanBtn").addEventListener("click",refreshTrainingPlan);
 $("addChallengeBtn").addEventListener("click",()=>$("challengeDialog").showModal());
 $("closeChallenge").addEventListener("click",()=>$("challengeDialog").close());
 async function toggleChallengeStep(id, checked) {
