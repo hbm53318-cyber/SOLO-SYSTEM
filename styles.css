@@ -239,3 +239,6 @@ body.anime-mode .saved-goal-summary{border-color:#5acfff55}
 .official-character-link[hidden]{display:none}
 .training-actions .outline-btn{font-size:10px}
 @media(max-width:560px){.training-actions{width:100%;justify-content:stretch}.training-actions button{flex:1}.panel-head{align-items:flex-start}}
+
+/* Expanded anime-inspired character paths */
+.goal-template-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.goal-template-card{min-height:104px;position:relative;overflow:hidden}.goal-template-card b{display:block;font-size:24px;color:#86e6ff;text-shadow:0 0 18px #4ccfff88}.goal-template-card strong{display:block;margin-top:3px}.goal-template-card small{display:block;line-height:1.6}.goal-template-card.selected{border-color:#8c8aff;background:linear-gradient(145deg,#1b3153,#171a3b);box-shadow:0 0 22px #6b8cff25}
