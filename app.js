@@ -359,7 +359,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
     const done = completions.some(c=>c.quest_id===q.id);
     const isTraining=String(q.title||"").startsWith("SOLO TRAINING");
     const locked=isTraining&&!done&&!!trainingLock;
-    const displayTitle=String(q.title||"").replace(/^SOLO TRAINING\\s*•\\s*/,"");
+    const displayTitle=String(q.title||"").replace(/^SOLO TRAINING\s*•\s*/,"");
     return '<article class="quest-item"><div class="quest-icon">'+(icons[q.category]||"✦")+'</div><div class="quest-info"><b>'+escapeHtml(displayTitle)+'</b><small>'+escapeHtml(q.description||"مهمة من اختيارك")+'</small></div><span class="quest-xp">+'+q.xp_reward+' XP</span><button class="complete-btn" data-quest="'+q.id+'" '+(done||locked?'disabled':'')+' title="'+(locked?escapeHtml(trainingLock):"")+'>'+(done?'تمت ✓':locked?'راحة':'إنجاز')+'</button></article>';
   }).join("") : '<div class="empty-state">مفيش جلسات لسه. اضغط تجديد خطة القوة عشان ننشئها.</div>';
   $("trainingStatus").textContent=trainingLock||"خطة القوة جاهزة. اترك يوم راحة على الأقل بين الجلسات، وبحد أقصى 2–3 جلسات أسبوعيًا.";
@@ -474,7 +474,7 @@ $("editProfileBtn").addEventListener("click",()=>{
   $("displayName").value=profile.display_name||"";
   $("trainingPlace").value=profile.training_place||"home";
   $("experience").value=profile.experience_level||"beginner";
-  $("weeklyTarget").value=String(profile.weekly_activity_target||3);
+  $("weeklyTarget").value=Number(profile.weekly_activity_target)>=3?"3":"2";
   document.querySelectorAll('input[name="goal"]').forEach(x=>x.checked=(profile.goals||[]).includes(x.value));
   document.querySelectorAll('input[name="equipment"]').forEach(x=>x.checked=(profile.available_equipment||[]).includes(x.value));
   setGoalForm(profile.player_goal || defaultPlayerGoal());
