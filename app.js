@@ -465,6 +465,7 @@ boot();
     const s=currentStats(), mentor=selectedCharacter(), open=unlockedCharacters();
     hero.dataset.avatar=settings.avatar;
     hero.dataset.background=settings.background;
+    hero.dataset.tier=s.rank;
     $("animeHeroName").textContent=profile?.display_name||"PLAYER";
     $("animeHeroLevel").textContent=String(s.level).padStart(2,"0");
     $("animeHeroRank").textContent=s.rank;
