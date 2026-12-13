@@ -46,20 +46,14 @@
         <label>اسم اللاعب<input id="displayName" maxlength="40" required placeholder="اكتب الاسم اللي تحبه"></label>
         <label>مكان التدريب<select id="trainingPlace"><option value="home">البيت</option><option value="gym">الجيم</option><option value="both">الاتنين</option><option value="not_sure">لسه مش محدد</option></select></label>
         <label>مستوى الخبرة<select id="experience"><option value="beginner">مبتدئ</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select></label>
-        <label>عدد أيام النشاط اللي يناسبك أسبوعيًا<select id="weeklyTarget"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>3 أيام</option><option value="4">4 أيام</option><option value="5">5 أيام</option></select></label>
-        <fieldset class="wide"><legend>إيه أهم الحاجات اللي عايز تطورها؟</legend><div class="choice-grid">
-          <label class="choice"><input type="checkbox" name="goal" value="study" checked><span>📚 الدراسة والتركيز</span></label>
-          <label class="choice"><input type="checkbox" name="goal" value="movement"><span>⚡ الحركة والنشاط</span></label>
-          <label class="choice"><input type="checkbox" name="goal" value="skill"><span>🧠 تعلم مهارة</span></label>
-          <label class="choice"><input type="checkbox" name="goal" value="wellbeing" checked><span>🌙 روتين وراحة</span></label>
-          <label class="choice"><input type="checkbox" name="goal" value="creative"><span>🎨 الإبداع</span></label>
-        </div></fieldset>
+        <label>جلسات القوة المناسبة أسبوعيًا<select id="weeklyTarget"><option value="2" selected>جلستان مع أيام راحة</option><option value="3">3 جلسات مع أيام راحة</option></select></label>
+        <fieldset class="wide training-focus-note"><legend>⚡ نظام تطوير القوة</legend><p>التطبيق مخصص لتطوير القوة الوظيفية والتحمل والحركة والتوازن. النظام يختار جلسات مناسبة لمكان التدريب والهدف، مع أيام راحة بين الجلسات.</p></fieldset>
         <fieldset class="wide player-goal-field">
           <legend>🎯 هدف اللاعب</legend>
           <label>هدفك الشخصي
             <input id="playerGoalText" maxlength="180" placeholder="مثلاً: أطور لياقتي وتوازني وتركيزي بالتدريج">
           </label>
-          <p class="goal-safe-note">التقدم هنا مهارات وعادات تختار تطويرها، وليس شكل الجسم أو مقاسات. الراحة والتعافي جزء من الخطة.</p>
+          <p class="goal-safe-note">المسارات مستوحاة من الشخصيات، لكن التقدم الحقيقي هنا مهارات قوة وحركة آمنة، وليس تقليد شكل جسم شخصية خيالية.</p>
           <div class="anime-goal-builder" id="animeGoalBuilder">
             <div class="goal-builder-heading">
               <div><b>اختر مسارًا مستوحى من شخصية أنمي</b><small>دي أهداف مهارية داخل النظام، وليست وعدًا بالحصول على جسم الشخصية.</small></div>
@@ -77,6 +71,7 @@
               <button type="button" class="goal-template-card" data-goal-template="kakashi"><b>雷</b><strong>مسار كاكاشي</strong><small>تركيز · توازن · تناسق</small></button>
               <button type="button" class="goal-template-card" data-goal-template="custom"><b>＋</b><strong>شخصيتي الخاصة</strong><small>وزّع نقاط التطوير بنفسك</small></button>
             </div>
+            <a id="goalCharacterOfficialLink" class="official-character-link" href="#" target="_blank" rel="noopener noreferrer" hidden>↗ عرض الشخصية في موقعها الرسمي</a>
             <div id="goalTemplatePreview" class="goal-template-preview" aria-live="polite">اختار مسارًا لعرض أولويات التطوير.</div>
             <div id="customGoalFields" class="custom-goal-fields" hidden>
               <label>اسم شخصيتك<input id="customGoalName" maxlength="40" placeholder="اكتب اسمًا لشخصيتك"></label>
@@ -94,7 +89,7 @@
             </div>
           </div>
         </fieldset>
-        <fieldset class="wide"><legend>المعدات المتاحة في البيت (اختياري)</legend><div class="choice-grid">
+        <fieldset class="wide"><legend>المعدات المتاحة (اختياري)</legend><div class="choice-grid">
           <label class="choice"><input type="checkbox" name="equipment" value="bodyweight"><span>بدون معدات</span></label>
           <label class="choice"><input type="checkbox" name="equipment" value="dumbbells"><span>دمبل</span></label>
           <label class="choice"><input type="checkbox" name="equipment" value="resistance_bands"><span>أستيك مقاومة</span></label>
@@ -114,7 +109,7 @@
         <article class="stat-card glass"><span class="stat-label">أيام النشاط</span><strong id="activeDaysValue">0</strong><small>كل خطوة محسوبة</small></article>
       </div>
       <div class="content-grid">
-        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">DAILY MISSIONS</div><h2>مهام اليوم</h2></div><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div><div id="questList" class="quest-list"></div></section>
+        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">STRENGTH TRAINING</div><h2>خطة القوة</h2></div><div class="training-actions"><button id="refreshTrainingPlanBtn" class="outline-btn">↻ تجديد خطة القوة</button><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div></div><div id="questList" class="quest-list"></div><p id="trainingStatus" class="training-status" aria-live="polite"></p></section>
         <aside class="side-stack">
           <section class="panel glass quote-panel"><div class="section-eyebrow">SYSTEM MESSAGE</div><div class="quote-mark">“</div><h3 id="quoteText">التقدم الحقيقي هو إنك ترجع وتحاول تاني.</h3><small>رسالة النظام اليومية</small></section>
           <section class="panel glass"><div class="section-eyebrow">PLAYER PROFILE</div><h3>إعدادات اللاعب</h3><div id="profileSummary" class="profile-summary"></div><button id="editProfileBtn" class="outline-btn full">تعديل البيانات والهدف</button></section>
@@ -123,7 +118,7 @@
       <section class="panel glass history-panel"><div class="panel-head"><div><div class="section-eyebrow">RECENT RECORDS</div><h2>سجل الإنجازات</h2></div></div><div id="historyList" class="history-list"><p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p></div></section>
       <div class="content-grid extra-systems">
         <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">BOSS MISSIONS</div><h2>التحديات الكبرى</h2></div><button id="addChallengeBtn" class="outline-btn">＋ تحدي جديد</button></div><div id="challengeList" class="quest-list"><p class="muted">حوّل هدفك الكبير لمراحل صغيرة.</p></div></section>
-        <section class="panel glass"><div class="section-eyebrow">SKILL TREE</div><h2>شجرة المهارات</h2><div id="skillTrackList" class="skill-list"></div></section>
+        <section class="panel glass"><div class="section-eyebrow">PLAYER ATTRIBUTES</div><h2>صفات التطوير</h2><div id="skillTrackList" class="skill-list"></div></section>
       </div>
       <div class="content-grid extra-systems">
         <section class="panel glass"><div class="section-eyebrow">TITLES COLLECTION</div><h2>الألقاب المفتوحة</h2><div id="titleList" class="collection-list"></div></section>
