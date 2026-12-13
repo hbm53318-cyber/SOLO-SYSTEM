@@ -99,8 +99,108 @@ async function enterPlayer() {
     setMessage("authMessage",err.message,true); show("authView");
   }
 }
+let bindGoalFormReady = false;
 function checkedValues(name) {
   return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+}
+
+const PLAYER_GOAL_ATTRIBUTES = [
+  ["speed","سرعة الحركة"],
+  ["functional_strength","القوة الوظيفية"],
+  ["endurance","التحمل"],
+  ["mobility","المرونة والحركة"],
+  ["balance","التوازن والتناسق"],
+  ["focus","التركيز"],
+  ["recovery","التعافي والراحة"]
+];
+const PLAYER_GOAL_BALANCED = {speed:3,functional_strength:3,endurance:3,mobility:3,balance:3,focus:3,recovery:2};
+const PLAYER_GOAL_PRESETS = {
+  goku:{name:"مسار جوكو — القوة الشاملة",summary:"توازن بين الحركة والقوة الوظيفية والتحمل",attributes:{speed:3,functional_strength:4,endurance:4,mobility:3,balance:2,focus:2,recovery:2}},
+  zoro:{name:"مسار زورو — التوازن والثبات",summary:"تركيز على التوازن والتناسق والتحمل",attributes:{speed:2,functional_strength:4,endurance:4,mobility:2,balance:3,focus:3,recovery:2}},
+  asta:{name:"مسار أستا — الاستمرارية",summary:"تركيز على التحمل والتركيز والتدرج",attributes:{speed:3,functional_strength:3,endurance:5,mobility:2,balance:2,focus:3,recovery:2}},
+  naruto:{name:"مسار ناروتو — الرشاقة والتنوع",summary:"تركيز على سرعة الحركة والتحمل والتوازن",attributes:{speed:4,functional_strength:2,endurance:4,mobility:3,balance:2,focus:3,recovery:2}},
+  kakashi:{name:"مسار كاكاشي — التركيز والتناسق",summary:"تركيز على الانتباه والتوازن والحركة",attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:3,focus:4,recovery:2}}
+};
+function defaultPlayerGoal(){
+  return {mode:"general",template:"balanced",name:"توازن شامل",goal_text:"",attributes:{...PLAYER_GOAL_BALANCED},custom_note:""};
+}
+function setGoalForm(goal){
+  const saved=goal&&typeof goal==="object"?goal:defaultPlayerGoal();
+  $("playerGoalText").value=String(saved.goal_text||"");
+  $("playerGoalMode").value=["general","template","custom"].includes(saved.mode)?saved.mode:"general";
+  $("playerGoalTemplate").value=saved.template||"balanced";
+  $("customGoalName").value=saved.mode==="custom"?(saved.name||"شخصيتي الخاصة"):"";
+  const attrs={...PLAYER_GOAL_BALANCED,...(saved.attributes||{})};
+  document.querySelectorAll("[data-goal-attr]").forEach(input=>{
+    input.value=String(Math.max(0,Math.min(5,Number(attrs[input.dataset.goalAttr]??3))));
+  });
+  refreshGoalBuilder();
+}
+function refreshGoalBuilder(){
+  const mode=$("playerGoalMode").value, template=$("playerGoalTemplate").value;
+  document.querySelectorAll("[data-goal-template]").forEach(button=>{
+    const selected=mode==="custom"?button.dataset.goalTemplate==="custom":mode==="template"&&button.dataset.goalTemplate===template;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+  $("customGoalFields").hidden=mode!=="custom";
+  const total=[...document.querySelectorAll("[data-goal-attr]")].reduce((sum,input)=>{
+    const value=Number(input.value)||0;
+    const output=document.querySelector('[data-goal-value="'+input.dataset.goalAttr+'"]');
+    if(output) output.textContent=String(value);
+    return sum+value;
+  },0);
+  $("goalPointsCount").textContent=total+" / 20";
+  $("goalPointsCount").classList.toggle("over-budget",total>20);
+  if(mode==="template" && PLAYER_GOAL_PRESETS[template]){
+    const preset=PLAYER_GOAL_PRESETS[template];
+    $("goalTemplatePreview").textContent=preset.name+" · "+preset.summary;
+  }else if(mode==="custom"){
+    $("goalTemplatePreview").textContent="شخصية مخصصة: أنت تحدد أولويات المهارات بنفسك.";
+  }else{
+    $("goalTemplatePreview").textContent="اختار مسارًا لعرض أولويات التطوير.";
+  }
+}
+function readPlayerGoalForm(){
+  const mode=$("playerGoalMode").value;
+  const template=$("playerGoalTemplate").value;
+  const goalText=$("playerGoalText").value.trim();
+  if(mode==="custom"){
+    const attrs={};
+    document.querySelectorAll("[data-goal-attr]").forEach(input=>attrs[input.dataset.goalAttr]=Number(input.value)||0);
+    const total=Object.values(attrs).reduce((sum,value)=>sum+value,0);
+    if(total>20) throw new Error("وزّع 20 نقطة أو أقل على صفات التطوير.");
+    return {mode:"custom",template:"custom",name:$("customGoalName").value.trim()||"شخصيتي الخاصة",goal_text:goalText,attributes:attrs,custom_note:"أولويات مهارية يحددها اللاعب بنفسه"};
+  }
+  if(mode==="template" && PLAYER_GOAL_PRESETS[template]){
+    const preset=PLAYER_GOAL_PRESETS[template];
+    return {mode:"template",template,name:preset.name,goal_text:goalText,attributes:{...preset.attributes},custom_note:preset.summary};
+  }
+  return {mode:"general",template:"balanced",name:goalText||"هدف شخصي",goal_text:goalText,attributes:{...PLAYER_GOAL_BALANCED},custom_note:"هدف عام يحدده اللاعب"};
+}
+function bindPlayerGoalControls(){
+  document.querySelectorAll("[data-goal-template]").forEach(button=>button.addEventListener("click",()=>{
+    const template=button.dataset.goalTemplate;
+    if(template==="custom"){
+      $("playerGoalMode").value="custom";
+      $("playerGoalTemplate").value="custom";
+    }else{
+      $("playerGoalMode").value="template";
+      $("playerGoalTemplate").value=template;
+      const preset=PLAYER_GOAL_PRESETS[template];
+      if(preset) document.querySelectorAll("[data-goal-attr]").forEach(input=>input.value=String(preset.attributes[input.dataset.goalAttr]??0));
+    }
+    refreshGoalBuilder();
+  }));
+  document.querySelectorAll("[data-goal-attr]").forEach(input=>input.addEventListener("input",()=>{
+    const otherTotal=[...document.querySelectorAll("[data-goal-attr]")].filter(x=>x!==input).reduce((sum,x)=>sum+Number(x.value||0),0);
+    if(otherTotal+Number(input.value)>20) input.value=String(Math.max(0,20-otherTotal));
+    $("playerGoalMode").value="custom";
+    $("playerGoalTemplate").value="custom";
+    refreshGoalBuilder();
+  }));
+  bindGoalFormReady=true;
+  refreshGoalBuilder();
 }
 function defaultMissions(goals, place) {
   const list = [];
@@ -125,6 +225,7 @@ $("profileForm").addEventListener("submit", async (e) => {
       goals: goals.length ? goals : ["consistency"],
       available_equipment: checkedValues("equipment"),
       weekly_activity_target: Number($("weeklyTarget").value),
+      player_goal: readPlayerGoalForm(),
       updated_at: new Date().toISOString()
     };
     await api("/rest/v1/player_profiles?on_conflict=user_id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
@@ -176,7 +277,14 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   document.querySelectorAll("[data-quest]").forEach(btn=>btn.addEventListener("click",()=>completeQuest(btn.dataset.quest,btn)));
   const place = {home:"البيت",gym:"الجيم",both:"البيت والجيم",not_sure:"لم يحدد"}[profile.training_place] || "غير محدد";
   const level = {beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم"}[profile.experience_level] || "غير محدد";
-  $("profileSummary").innerHTML = "مكان التدريب: "+place+"<br>الخبرة: "+level+"<br>الهدف الأسبوعي: "+profile.weekly_activity_target+" أيام";
+  const playerGoal = profile.player_goal || defaultPlayerGoal();
+  const goalAttributes = PLAYER_GOAL_ATTRIBUTES
+    .filter(([key]) => Number(playerGoal.attributes?.[key]||0)>0)
+    .map(([key,label]) => '<span class="goal-summary-chip">'+label+' '+Number(playerGoal.attributes[key])+'/5</span>').join("");
+  $("profileSummary").innerHTML = "مكان التدريب: "+place+"<br>الخبرة: "+level+"<br>الهدف الأسبوعي: "+profile.weekly_activity_target+" أيام"+
+    '<div class="saved-goal-summary"><b>هدف اللاعب:</b> '+escapeHtml(playerGoal.goal_text||playerGoal.name||"لم يتم تحديده")+
+    (playerGoal.mode!=="general" ? '<small>'+escapeHtml(playerGoal.name||"مسار الأنمي")+'</small>' : '')+
+    '<div class="goal-summary-chips">'+goalAttributes+'</div></div>';
   $("historyList").innerHTML = history.length ? history.map(x=>'<div class="history-item"><span>'+escapeHtml(x.player_quests?.title || "مهمة مكتملة")+'</span><small>+'+x.xp_awarded+' XP · '+x.completed_on+'</small></div>').join("") : '<p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p>';
   const trackNames = {study:"المعرفة",movement:"النشاط",focus:"التركيز",creativity:"الإبداع",discipline:"الانضباط"};
   $("skillTrackList").innerHTML = Object.keys(trackNames).map(code=>{
@@ -264,6 +372,7 @@ $("editProfileBtn").addEventListener("click",()=>{
   $("weeklyTarget").value=String(profile.weekly_activity_target||3);
   document.querySelectorAll('input[name="goal"]').forEach(x=>x.checked=(profile.goals||[]).includes(x.value));
   document.querySelectorAll('input[name="equipment"]').forEach(x=>x.checked=(profile.available_equipment||[]).includes(x.value));
+  setGoalForm(profile.player_goal || defaultPlayerGoal());
   show("onboardingView");
 });
 $("logoutBtn").addEventListener("click",async()=>{
@@ -272,6 +381,7 @@ $("logoutBtn").addEventListener("click",async()=>{
 });
 async function boot() {
   updateAuthCopy();
+  bindPlayerGoalControls();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
   session = getSession();
   if (session?.access_token) {
