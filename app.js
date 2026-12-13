@@ -129,7 +129,15 @@ const PLAYER_GOAL_PRESETS = {
   zoro:{name:"مسار زورو — التوازن والثبات",summary:"تركيز على التوازن والتناسق والتحمل",attributes:{speed:2,functional_strength:4,endurance:4,mobility:2,balance:3,focus:3,recovery:2}},
   asta:{name:"مسار أستا — الاستمرارية",summary:"تركيز على التحمل والتركيز والتدرج",attributes:{speed:3,functional_strength:3,endurance:5,mobility:2,balance:2,focus:3,recovery:2}},
   naruto:{name:"مسار ناروتو — الرشاقة والتنوع",summary:"تركيز على سرعة الحركة والتحمل والتوازن",attributes:{speed:4,functional_strength:2,endurance:4,mobility:3,balance:2,focus:3,recovery:2}},
-  kakashi:{name:"مسار كاكاشي — التركيز والتناسق",summary:"تركيز على الانتباه والتوازن والحركة",attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:3,focus:4,recovery:2}}
+  kakashi:{name:"مسار كاكاشي — التركيز والتناسق",summary:"تركيز على الانتباه والتوازن والحركة",attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:3,focus:4,recovery:2}},
+  luffy:{name:"مسار لوفي — الحركة والتحمل",summary:"حركة متنوعة وتحمل وتناسق مع تعافٍ منتظم",attributes:{speed:4,functional_strength:3,endurance:4,mobility:4,balance:3,focus:2,recovery:2}},
+  nami:{name:"مسار نامي — الرشاقة والتوازن",summary:"رشاقة وتوازن ومرونة وتحكم في الحركة",attributes:{speed:4,functional_strength:2,endurance:3,mobility:4,balance:4,focus:3,recovery:2}},
+  noelle:{name:"مسار نويل — الثبات والتحكم",summary:"توازن وتناسق وتحكم وتركيز",attributes:{speed:3,functional_strength:3,endurance:3,mobility:3,balance:4,focus:4,recovery:2}},
+  jinwoo:{name:"مسار سونغ جين وو — القوة المتدرجة",summary:"قوة وظيفية وتحمل وتدرج محسوب",attributes:{speed:3,functional_strength:4,endurance:4,mobility:2,balance:3,focus:3,recovery:2}},
+  tanjiro:{name:"مسار تانجيرو — التنفس والتحمل",summary:"تحمل معتدل وتنفس هادئ وتناسق",attributes:{speed:3,functional_strength:3,endurance:4,mobility:3,balance:4,focus:3,recovery:3}},
+  ichigo:{name:"مسار إيتشيجو — الحركة الشاملة",summary:"توازن بين القوة والحركة والتحمل",attributes:{speed:3,functional_strength:4,endurance:3,mobility:3,balance:3,focus:3,recovery:2}},
+  vegeta:{name:"مسار فيجيتا — الانضباط والتدرج",summary:"قوة وظيفية وتركيز مع احترام أيام الراحة",attributes:{speed:3,functional_strength:4,endurance:3,mobility:2,balance:3,focus:4,recovery:3}},
+  mikasa:{name:"مسار ميكاسا — التوازن والرشاقة",summary:"توازن ورشاقة وتناسق وتحكم",attributes:{speed:4,functional_strength:3,endurance:3,mobility:3,balance:4,focus:3,recovery:2}}
 };
 function defaultPlayerGoal(){
   return {mode:"general",template:"balanced",name:"توازن شامل",goal_text:"",attributes:{...PLAYER_GOAL_BALANCED},custom_note:""};
@@ -239,6 +247,7 @@ function buildTrainingPlan(playerProfile){
   const sessions=Number(playerProfile?.weekly_activity_target||2)>=3?3:2;
   const level=playerProfile?.experience_level||"beginner";
   const goal=normalizedGoalAttributes(playerProfile?.player_goal);
+  const pathName=String(playerProfile?.player_goal?.name||"مسار التوازن الشامل").replace(/^مسار /,"");
   const reps=level==="beginner"?"1 set":"1–2 sets";
   const strengthMove=gym
     ?"ضغط صدر أو سحب جهاز بمقاومة خفيفة جدًا وتحت إشراف مدرب"
@@ -256,11 +265,11 @@ function buildTrainingPlan(playerProfile){
     ? "تمرين الطائر والكلب أو Dead Bug · "+reps+" × 5–6 لكل جانب"
     : "ثبات جذع قصير ومريح 10–15 ثانية، أو تنفس هادئ";
   const plan=[
-    {title:"SOLO TRAINING • جلسة A: الجزء العلوي والجذع",description:"إحماء سهل 5 دقائق. "+upper+". "+core+". جسر الحوض · "+reps+" × 8. اختم بحركة كتف هادئة. خليك بعيد عن الإجهاد أو الوصول للفشل.",category:"movement",difficulty:"easy",xp_reward:20},
-    {title:"SOLO TRAINING • جلسة B: الأرجل والتوازن",description:"إحماء سهل 5 دقائق. "+lower+". توازن مع الاستناد لكرسي · مرتان × 10 ثوانٍ لكل جانب. حركة مرونة خفيفة. توقف لو ظهر ألم أو دوخة.",category:"movement",difficulty:"easy",xp_reward:20}
+    {title:"SOLO TRAINING • "+pathName+" — جلسة A",description:"مسار "+pathName+". إحماء سهل 5 دقائق. "+upper+". "+core+". جسر الحوض · "+reps+" × 8. اختم بحركة كتف هادئة. خليك بعيد عن الإجهاد أو الوصول للفشل.",category:"movement",difficulty:"easy",xp_reward:20},
+    {title:"SOLO TRAINING • "+pathName+" — جلسة B",description:"مسار "+pathName+". إحماء سهل 5 دقائق. "+lower+". توازن مع الاستناد لكرسي · مرتان × 10 ثوانٍ لكل جانب. حركة مرونة خفيفة. توقف لو ظهر ألم أو دوخة.",category:"movement",difficulty:"easy",xp_reward:20}
   ];
   if(sessions===3) plan.push({
-    title:"SOLO TRAINING • جلسة C: حركة شاملة خفيفة",
+    title:"SOLO TRAINING • "+pathName+" — جلسة C",
     description:"إحماء سهل 5 دقائق. مشي في المكان 2 × 30 ثانية. "+strengthMove+" · "+reps+" × 6–8. "+core+". مرونة هادئة للكتف والورك. دي جلسة خفيفة وليست اختبار قوة.",
     category:"movement",difficulty:"easy",xp_reward:20
   });
