@@ -301,12 +301,12 @@ $("profileForm").addEventListener("submit", async (e) => {
         const savedAttributes=saved.attributes&&typeof saved.attributes==="object"?saved.attributes:chosen.attributes;
         return {
           ...saved,
-          mode:["general","template","custom"].includes(saved.mode)?saved.mode:"template",
-          template:saved.template||chosen.id,
-          name:saved.name||("مسار "+chosen.name),
+          mode:saved.mode==="custom"?"custom":"template",
+          template:saved.mode==="custom"?(saved.template||"custom"):chosen.id,
+          name:saved.mode==="custom"?(saved.name||"شخصيتي الخاصة"):("مسار "+chosen.name),
           goal_text:saved.goal_text||"تطوير متوازن للمهارات والعادات",
-          attributes:saved.mentor_id?savedAttributes:chosen.attributes,
-          custom_note:saved.custom_note||chosen.focus,
+          attributes:saved.mode==="custom"?savedAttributes:chosen.attributes,
+          custom_note:saved.mode==="custom"?(saved.custom_note||chosen.focus):chosen.focus,
           mentor_id:chosen.id
         };
       })(),
