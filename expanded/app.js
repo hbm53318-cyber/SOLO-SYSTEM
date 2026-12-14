@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 let session = null, profile = null, stats = null, quests = [], completions = [];
 let loginMode = false;
 let weeklyCompletions = [];
+let refreshPromise = null;
 
 const quotes = [
   "مش لازم تكون الأسرع؛ المهم تفضل بتتقدم.",
@@ -203,7 +204,17 @@ function headers(extra={}) {
   return { apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || SUPABASE_KEY), ...extra };
 }
 async function api(path, options={}) {
-  const res = await fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  const request = () => fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  let res = await request();
+  if (res.status === 401 && session?.refresh_token) {
+    try {
+      await refreshSession();
+      res = await request();
+    } catch {
+      storeSession(null);
+      throw new Error("انتهت جلسة تسجيل الدخول. سجّل الدخول مرة أخرى.");
+    }
+  }
   const text = await res.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
   if (!res.ok) throw new Error(data?.message || data?.msg || data?.error_description || "حصلت مشكلة في الاتصال. حاول تاني.");
@@ -234,6 +245,28 @@ function storeSession(value) {
   session = value;
   if (value) localStorage.setItem("solo_session", JSON.stringify(value));
   else localStorage.removeItem("solo_session");
+}
+async function refreshSession() {
+  if (!session?.refresh_token) throw new Error("لا يوجد رمز لتجديد الجلسة.");
+  if (!refreshPromise) {
+    const currentSession = session;
+    refreshPromise = (async () => {
+      const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: currentSession.refresh_token })
+      });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (session !== currentSession) throw new Error("تغيرت جلسة اللاعب أثناء التجديد.");
+      if (!res.ok || !data?.access_token) {
+        throw new Error(data?.msg || data?.message || data?.error_description || "تعذر تجديد جلسة تسجيل الدخول.");
+      }
+      storeSession({ ...currentSession, ...data, user: data.user || currentSession.user });
+      return session;
+    })().finally(() => { refreshPromise = null; });
+  }
+  return refreshPromise;
 }
 async function authRequest(path, body) {
   const res = await fetch(SUPABASE_URL + "/auth/v1/" + path, {
@@ -438,7 +471,7 @@ async function toggleChallengeStep(id, checked) {
 $("challengeForm").addEventListener("submit",async(e)=>{
   e.preventDefault();
   const title=$("challengeTitle").value.trim();
-  const stepNames=$("challengeSteps").value.split("\\n").map(x=>x.trim()).filter(Boolean);
+  const stepNames=$("challengeSteps").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
   try {
     const created=await api("/rest/v1/player_challenges",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({user_id:session.user.id,title,description:$("challengeDescription").value.trim(),category:$("challengeCategory").value})});
     if (stepNames.length && created?.[0]?.id) {
@@ -497,7 +530,15 @@ async function boot() {
   session = getSession();
   if (session?.access_token) {
     try {
-      const res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      const expiresAt = Number(session.expires_at || 0);
+      if (session.refresh_token && expiresAt && expiresAt * 1000 <= Date.now() + 60000) {
+        await refreshSession();
+      }
+      let res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      if (res.status === 401 && session?.refresh_token) {
+        await refreshSession();
+        res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      }
       if (res.ok) { session.user = await res.json(); storeSession(session); await enterPlayer(); return; }
     } catch {}
     storeSession(null);
