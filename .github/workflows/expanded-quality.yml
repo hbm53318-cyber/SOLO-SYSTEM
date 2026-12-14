@@ -1,0 +1,39 @@
+name: Expanded edition quality checks
+
+on:
+  push:
+    branches:
+      - "work/**"
+    paths:
+      - "expanded/**"
+      - "character-images/**"
+      - "scripts/verify-expanded.mjs"
+      - ".github/workflows/expanded-quality.yml"
+  pull_request:
+    paths:
+      - "expanded/**"
+      - "character-images/**"
+      - "scripts/verify-expanded.mjs"
+      - ".github/workflows/expanded-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check expanded/app.js
+          node --check expanded/camera.js
+          node --check expanded/trainer3d.js
+      - name: Verify expanded UI and assets
+        run: node scripts/verify-expanded.mjs
