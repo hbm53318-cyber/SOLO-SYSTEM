@@ -76,6 +76,18 @@ const MENTOR_CHARACTERS = [
     dailyCategory:"study"
   },
   {
+    id:"kakashi",name:"كاكاشي هاتاكي",world:"NARUTO",rank:"B",
+    formImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    mentorImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    unlockLabel:"المستوى 6 و 550 XP",unlock:s=>s.level>=6&&s.xp>=550,
+    style:"الملاحظة والتخطيط والتعلّم المتوازن",
+    quote:"لاحظ التفاصيل، افهم الموقف، وبعدها اختار خطوتك بهدوء.",
+    focus:"الملاحظة وتنظيم الأولويات",
+    attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:4,focus:5,recovery:4},
+    dailyTask:"رتّب معلومة اتعلمتها النهارده في ثلاث نقاط واضحة.",
+    dailyCategory:"study"
+  },
+  {
     id:"yami",name:"يامي سوكيهيرو",world:"BLACK CLOVER",rank:"B",
     formImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
     mentorImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
