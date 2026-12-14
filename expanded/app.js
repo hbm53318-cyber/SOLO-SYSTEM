@@ -471,7 +471,7 @@ async function toggleChallengeStep(id, checked) {
 $("challengeForm").addEventListener("submit",async(e)=>{
   e.preventDefault();
   const title=$("challengeTitle").value.trim();
-  const stepNames=$("challengeSteps").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const stepNames=$("challengeSteps").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   try {
     const created=await api("/rest/v1/player_challenges",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({user_id:session.user.id,title,description:$("challengeDescription").value.trim(),category:$("challengeCategory").value})});
     if (stepNames.length && created?.[0]?.id) {
