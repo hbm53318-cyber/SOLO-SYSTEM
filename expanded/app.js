@@ -476,7 +476,7 @@ $("mentorChooser").addEventListener("click",event=>{
 $("mentorDailyChallengeBtn").addEventListener("click",addMentorDailyQuest);
 $("logoutBtn").addEventListener("click",async()=>{
   try { if(session?.access_token) await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}}); } catch {}
-  storeSession(null); profile=null; stats=null; $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
+  stopFocusClock(); storeSession(null); profile=null; stats=null; $("logoutBtn").classList.add("hidden"); setConnected(false); show("authView");
 });
 async function boot() {
   updateAuthCopy();
@@ -582,7 +582,7 @@ $("savePantryBtn").addEventListener("click",async()=>{const items=$("pantryInput
 $("nutritionForm").addEventListener("submit",async e=>{e.preventDefault();const foods=$("mealFoods").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);try{await api("/rest/v1/player_nutrition_logs",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({user_id:session.user.id,meal_type:$("mealType").value,foods,note:$("mealNote").value.trim(),water_cups:$("mealType").value==="water"?1:null})});$("nutritionForm").reset();await loadExpansion();showSystemToast("تم تسجيل الوجبة");}catch(err){alert(err.message);}});
 function renderNutrition(logs){const labels={breakfast:"فطار",lunch:"غداء",dinner:"عشاء",snack:"وجبة خفيفة",water:"مياه"};$("nutritionList").innerHTML=logs.length?'<h3>آخر التسجيلات</h3>'+logs.map(x=>'<div class="nutrition-entry"><b>'+labels[x.meal_type]+'</b><span>'+escapeHtml((x.foods||[]).join("، ")||x.note||"تم التسجيل")+'</span><small>'+x.meal_date+'</small></div>').join(""):'<p class="muted small">سجل أول وجبة لبدء المتابعة.</p>';}
 const originalLoadDashboard=loadDashboard;
-loadDashboard=async function(){await originalLoadDashboard();await loadExpansion();};
+loadDashboard=async function(){await originalLoadDashboard();await loadExpansion();hydrateSoloTools();};
 
 
 
@@ -636,4 +636,167 @@ $("generalMealBtn").addEventListener("click",()=>{
  };
  $("mealSuggestions").textContent=(ideas[$("mealType").value]||ideas.snack).join(" · ")+" . دي أفكار عامة؛ اختار المتاح والمناسب لك، ومفيش أكل ممنوع أو كميات إجبارية.";
 });
+
+/* SOLO SYSTEM — local focus arena and daily player codex */
+let focusInterval=null;
+let focusRemaining=20*60;
+let focusDeadline=0;
+let focusRunning=false;
+let focusMode="focus";
+let soloToolsScope="";
+
+function soloStorageKey(section){
+  const playerId=session?.user?.id||"guest";
+  return "solo-expanded-tools-v1:"+playerId+":"+section;
+}
+function readSoloStorage(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value?JSON.parse(value):fallback;
+  }catch{return fallback;}
+}
+function currentFocusDuration(){
+  return Math.max(15,Math.min(25,Number($("focusDuration")?.value||20)));
+}
+function currentBreakDuration(){
+  return Math.max(5,Math.min(10,Number($("focusBreakDuration")?.value||5)));
+}
+function currentFocusModeSeconds(){
+  return (focusMode==="focus"?currentFocusDuration():currentBreakDuration())*60;
+}
+function stopFocusClock(){
+  if(focusInterval!==null)window.clearInterval(focusInterval);
+  focusInterval=null;
+  focusRunning=false;
+  focusDeadline=0;
+}
+function formatFocusTime(totalSeconds){
+  const safe=Math.max(0,Math.ceil(totalSeconds));
+  return String(Math.floor(safe/60)).padStart(2,"0")+":"+String(safe%60).padStart(2,"0");
+}
+function renderFocusClock(){
+  const clock=$("focusClock");
+  if(!clock)return;
+  clock.textContent=formatFocusTime(focusRemaining);
+  $("focusModeLabel").textContent=focusMode==="focus"?"وقت التركيز":"وقت الاستراحة";
+  $("focusStartBtn").textContent=focusRunning?"الجلسة جارية":focusRemaining<currentFocusModeSeconds()?"استكمال":focusMode==="focus"?"ابدأ التركيز":"ابدأ الاستراحة";
+  $("focusPauseBtn").disabled=!focusRunning;
+  $("focusStartBtn").disabled=focusRunning;
+  $("focusDuration").disabled=focusRunning;
+  $("focusBreakDuration").disabled=focusRunning;
+}
+function focusLogs(){
+  return readSoloStorage(soloStorageKey("focus-log"),{});
+}
+function renderFocusStats(){
+  const host=$("focusTodayStats");
+  if(!host)return;
+  const today=focusLogs()[localDate()]||{sessions:0,minutes:0};
+  host.textContent="جلسات مكتملة: "+Number(today.sessions||0)+" · وقت التركيز: "+Number(today.minutes||0)+" دقيقة · بدون نقاط تلقائية";
+}
+function saveFocusSession(){
+  const logs=focusLogs();
+  const day=localDate();
+  const entry=logs[day]||{sessions:0,minutes:0};
+  entry.sessions=Number(entry.sessions||0)+1;
+  entry.minutes=Number(entry.minutes||0)+currentFocusDuration();
+  logs[day]=entry;
+  Object.keys(logs).sort().slice(0,-35).forEach(key=>delete logs[key]);
+  try{localStorage.setItem(soloStorageKey("focus-log"),JSON.stringify(logs));}catch{}
+  renderFocusStats();
+}
+function finishFocusCycle(){
+  const completedMode=focusMode;
+  stopFocusClock();
+  if(completedMode==="focus"){
+    saveFocusSession();
+    focusMode="break";
+    focusRemaining=currentBreakDuration()*60;
+    $("focusMessage").textContent="انتهت جلسة التركيز. خذ استراحة قصيرة، ومش لازم تبدأ جلسة تانية لو مش مناسب.";
+    showSystemToast("اكتملت جلسة التركيز. وقت استراحة هادئة.");
+  }else{
+    focusMode="focus";
+    focusRemaining=currentFocusDuration()*60;
+    $("focusMessage").textContent="انتهت الاستراحة. اختار هدفًا جديدًا أو اقفل المؤقت لحد ما تحتاجه.";
+    showSystemToast("انتهت الاستراحة. خليك على إيقاعك.");
+  }
+  renderFocusClock();
+}
+function tickFocusClock(){
+  if(!focusRunning)return;
+  focusRemaining=Math.max(0,Math.ceil((focusDeadline-Date.now())/1000));
+  if(focusRemaining===0){finishFocusCycle();return;}
+  renderFocusClock();
+}
+function startFocusClock(){
+  if(focusRunning)return;
+  if(focusMode==="focus"&&!$("focusSubject").value.trim()){
+    $("focusMessage").textContent="اكتب هدف الجلسة الأول، حتى لو بكلمتين.";
+    $("focusSubject").focus();
+    return;
+  }
+  if(focusRemaining<=0)focusRemaining=currentFocusModeSeconds();
+  focusRunning=true;
+  focusDeadline=Date.now()+focusRemaining*1000;
+  focusInterval=window.setInterval(tickFocusClock,250);
+  $("focusMessage").textContent=focusMode==="focus"?"ركز في الهدف الحالي، وخلي الباقي لوقت لاحق.":"استراحة قصيرة بعيدًا عن الشاشة لو تقدر.";
+  renderFocusClock();
+}
+function pauseFocusClock(){
+  if(!focusRunning)return;
+  focusRemaining=Math.max(0,Math.ceil((focusDeadline-Date.now())/1000));
+  stopFocusClock();
+  if(focusRemaining===0){finishFocusCycle();return;}
+  $("focusMessage").textContent="المؤقت متوقف مؤقتًا. تقدر تكمل أو تعيد ضبطه.";
+  renderFocusClock();
+}
+function resetFocusClock(){
+  stopFocusClock();
+  focusRemaining=currentFocusModeSeconds();
+  $("focusMessage").textContent=focusMode==="focus"?"المؤقت جاهز. اختار هدفًا واحدًا وابدأ وقت ما يناسبك.":"الاستراحة جاهزة؛ ابدأها وقت ما تحتاج.";
+  renderFocusClock();
+}
+function hydrateSoloTools(){
+  if(!$("focusClock")||!session?.user?.id)return;
+  const scope=String(session.user.id)+":"+localDate();
+  if(scope!==soloToolsScope){
+    soloToolsScope=scope;
+    stopFocusClock();
+    focusMode="focus";
+    $("focusDuration").value="20";
+    $("focusBreakDuration").value="5";
+    focusRemaining=currentFocusDuration()*60;
+    const saved=readSoloStorage(soloStorageKey("codex:"+localDate()),{});
+    $("codexLearned").value=saved.learned||"";
+    $("codexWin").value=saved.win||"";
+    $("codexNext").value=saved.next||"";
+    $("codexDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+    $("codexStatus").textContent=saved.updatedAt?"آخر حفظ اليوم: "+new Date(saved.updatedAt).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"ملاحظاتك خاصة بهذا الجهاز والحساب الحالي.";
+    $("focusMessage").textContent="ابدأ بهدف واحد، ومش مطلوب تكمّل لو محتاج راحة.";
+  }
+  renderFocusStats();
+  renderFocusClock();
+}
+$("focusStartBtn").addEventListener("click",startFocusClock);
+$("focusPauseBtn").addEventListener("click",pauseFocusClock);
+$("focusResetBtn").addEventListener("click",resetFocusClock);
+$("focusDuration").addEventListener("change",()=>{if(!focusRunning&&focusMode==="focus")resetFocusClock();});
+$("focusBreakDuration").addEventListener("change",()=>{if(!focusRunning&&focusMode==="break")resetFocusClock();});
+$("codexForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const entry={
+    learned:$("codexLearned").value.trim(),
+    win:$("codexWin").value.trim(),
+    next:$("codexNext").value.trim(),
+    updatedAt:new Date().toISOString()
+  };
+  try{
+    localStorage.setItem(soloStorageKey("codex:"+localDate()),JSON.stringify(entry));
+    $("codexStatus").textContent="تم حفظ صفحة اليوم على هذا الجهاز.";
+    showSystemToast("تم حفظ صفحة دفتر التطور");
+  }catch{
+    $("codexStatus").textContent="تعذر الحفظ على هذا الجهاز. تأكد من مساحة المتصفح.";
+  }
+});
+
 boot();
