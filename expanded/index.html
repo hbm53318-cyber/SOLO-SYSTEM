@@ -12,9 +12,13 @@
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">S</span><span>SOLO<span class="brand-light"> SYSTEM</span></span></a>
-    <div class="top-actions"><span id="connection" class="connection"><i></i> غير متصل</span><button id="animeToggle" class="mode-btn">✦ تفعيل وضع الأنمي</button><button id="logoutBtn" class="icon-btn hidden" aria-label="تسجيل الخروج">↗</button></div>
+  <header class="topbar system-topbar">
+    <div class="topbar-utilities">
+      <button class="icon-btn" type="button" data-scroll-target="profileSettingsPanel" aria-label="الإعدادات">⚙</button>
+      <button class="icon-btn xp-shortcut" type="button" data-scroll-target="historyPanel" aria-label="الإنجازات">XP ✦</button>
+    </div>
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>SOLO<span class="brand-light"> SYSTEM</span><small class="brand-tagline">UNLOCK YOUR TRUE POTENTIAL</small></span></a>
+    <div class="top-actions"><span id="connection" class="connection"><i></i> غير متصل</span><button id="animeToggle" class="mode-btn">✦ وضع الأنمي</button><button id="logoutBtn" class="icon-btn hidden" aria-label="تسجيل الخروج">↗</button></div>
   </header>
   <main>
     <section id="authView" class="auth-layout">
@@ -75,58 +79,95 @@
     </section>
 
     <section id="dashboardView" class="dashboard hidden">
-      <div class="welcome-row"><div><div class="section-eyebrow">PLAYER STATUS / ONLINE</div><h1>أهلاً، <span id="playerName">Player</span></h1><p class="muted" id="dailyLine">رحلتك بتبدأ بخطوة صغيرة.</p></div><div class="rank-seal"><span>RANK</span><b id="rankValue">E</b><small id="levelValue">LV. 1</small></div><button id="powerTrainingJump" class="outline-btn power-training-jump" type="button">فتح مختبر التدريب</button></div>
-      <div class="stats-grid">
-        <article class="stat-card glass"><span class="stat-label">إجمالي الخبرة</span><strong id="xpValue">0 <small>XP</small></strong><div class="xp-track"><i id="xpBar"></i></div><small id="xpNext">100 XP للمستوى التالي</small></article>
-        <article class="stat-card glass"><span class="stat-label">المهام المكتملة</span><strong id="completedValue">0</strong><small>إنجاز وراء إنجاز</small></article>
-        <article class="stat-card glass"><span class="stat-label">أيام النشاط</span><strong id="activeDaysValue">0</strong><small>كل خطوة محسوبة</small></article>
-      </div>
-      <section id="mentorPanel" class="mentor-panel glass" aria-label="مرشد النظام">
-        <div class="mentor-panel-image"><img id="mentorHeroImage" src="./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg" alt="سونغ جين وو" loading="lazy"></div>
-        <div class="mentor-panel-copy">
-          <div class="section-eyebrow" id="mentorWorldLabel">SOLO LEVELING</div>
-          <h2 id="mentorHeroName">سونغ جين وو</h2>
-          <p id="mentorHeroStyle">التدرّج الهادئ وبناء العادات خطوة بخطوة</p>
-          <blockquote id="mentorQuote">مش مطلوب منك تبقى كامل النهارده؛ اختار خطوة واحدة تقدر تكملها.</blockquote>
-          <small id="mentorUnlockStatus" class="mentor-unlock-status">مرشدك الحالي</small>
-          <div class="mentor-panel-actions">
-            <button id="mentorDailyChallengeBtn" class="primary-btn" type="button">أضف تحدي المرشد اليومي · 10 XP</button>
-            <button id="changeMentorBtn" class="outline-btn" type="button">تغيير المرشد</button>
-          </div>
+      <div class="system-command-hud">
+        <div class="system-greeting">
+          <div class="section-eyebrow">SYSTEM ONLINE · PLAYER CONTROL</div>
+          <h1>أهلاً، <span id="playerName">Player</span></h1>
+          <p id="dailyLine" class="muted">رحلتك بتبدأ بخطوة صغيرة.</p>
         </div>
+        <div class="system-rank-badge"><span>RANK</span><b id="rankValue">E</b><small id="levelValue">LV. 1</small></div>
+        <button id="powerTrainingJump" class="primary-btn power-training-jump" type="button">✦ مختبر التدريب</button>
+      </div>
+
+      <section class="arena-layout" aria-label="لوحة اللاعب الرئيسية">
+        <aside class="roster-panel glass">
+          <div class="roster-heading"><span>★</span><div><b>قائمة الشخصيات</b><small>المرشدون والصور المضافة</small></div></div>
+          <div id="dashboardCharacterList" class="dashboard-character-list" aria-live="polite"></div>
+        </aside>
+
+        <section id="mentorPanel" class="mentor-panel hero-stage glass" aria-label="مرشد النظام">
+          <div class="mentor-panel-image"><img id="mentorHeroImage" src="./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg" alt="سونغ جين وو" loading="lazy"></div>
+          <div class="hero-stage-shade"></div>
+          <div class="mentor-panel-copy hero-stage-copy">
+            <div class="hero-eyebrow"><span class="pulse"></span><span id="mentorWorldLabel">SOLO LEVELING</span></div>
+            <h2 id="mentorHeroName">سونغ جين وو</h2>
+            <p id="mentorHeroStyle">التدرّج الهادئ وبناء العادات خطوة بخطوة</p>
+            <blockquote id="mentorQuote">مش مطلوب منك تبقى كامل النهارده؛ اختار خطوة واحدة تقدر تكملها.</blockquote>
+            <small id="mentorUnlockStatus" class="mentor-unlock-status">مرشدك الحالي</small>
+            <div class="mentor-panel-actions">
+              <button id="mentorDailyChallengeBtn" class="primary-btn" type="button">أضف تحدي المرشد اليومي · 10 XP</button>
+              <button id="changeMentorBtn" class="outline-btn" type="button">تغيير المرشد</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="power-panel glass">
+          <div class="power-panel-heading"><span>✦</span><div><b>قوة الشخصية</b><small>ملخص تقدم اللاعب</small></div></div>
+          <div class="power-total"><strong id="xpValue">0 <small>XP</small></strong><span>إجمالي الخبرة</span></div>
+          <div class="xp-track power-xp-track"><i id="xpBar"></i></div>
+          <small id="xpNext" class="xp-next-label">100 XP للمستوى التالي</small>
+          <div class="power-divider"></div>
+          <div class="power-metric"><span>المستوى</span><b id="powerLevelValue">1</b></div>
+          <div class="power-metric"><span>المهام المكتملة</span><b id="completedValue">0</b></div>
+          <div class="power-metric"><span>أيام النشاط</span><b id="activeDaysValue">0</b></div>
+          <div class="power-note">التقدم يُحسب من إنجازاتك، مش من مقارنة نفسك بغيرك.</div>
+        </aside>
       </section>
+
+      <div id="dashboardCharacterRail" class="character-rail" aria-label="كل الشخصيات المحفوظة"></div>
+
+      <nav class="system-dock" aria-label="التنقل بين أنظمة SOLO">
+        <button type="button" data-scroll-target="profileSettingsPanel"><span>♙</span><b>الملف الشخصي</b></button>
+        <button type="button" data-scroll-target="historyPanel"><span>🏆</span><b>الإنجازات</b></button>
+        <button type="button" data-scroll-target="powerTrainingLab"><span>⚡</span><b>التدريب</b></button>
+        <button type="button" data-scroll-target="missionPanel"><span>✓</span><b>المهام</b></button>
+        <button type="button" data-scroll-target="challengePanel"><span>✧</span><b>التحديات</b></button>
+        <button type="button" data-scroll-target="inventoryPanel"><span>◇</span><b>المتجر</b></button>
+        <button type="button" data-scroll-target="difficultyPanel"><span>⚙</span><b>الإعدادات</b></button>
+      </nav>
+
       <section class="weekly-overview glass" aria-label="ملخص الأسبوع">
         <div class="weekly-overview-copy"><div class="section-eyebrow">WEEKLY BALANCE</div><h3>ميزان الأسبوع</h3><p id="weeklySummary" class="muted small">جاري حساب الأيام التي سُجّل فيها إنجاز.</p><small>اليوم بدون تسجيل مش معناه تأخّر؛ الراحة والمساحة الشخصية جزء من التوازن.</small></div>
         <div id="weeklyDays" class="weekly-days" aria-live="polite"></div>
       </section>
       <div class="content-grid">
-        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">DAILY MISSIONS</div><h2>مهام اليوم</h2></div><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div><div id="questList" class="quest-list"></div></section>
+        <section id="missionPanel" class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">DAILY MISSIONS</div><h2>مهام اليوم</h2></div><button id="addQuestBtn" class="outline-btn">＋ مهمة جديدة</button></div><div id="questList" class="quest-list"></div></section>
         <aside class="side-stack">
           <section class="panel glass quote-panel"><div class="section-eyebrow">SYSTEM MESSAGE</div><div class="quote-mark">“</div><h3 id="quoteText">التقدم الحقيقي هو إنك ترجع وتحاول تاني.</h3><small>رسالة النظام اليومية</small></section>
-          <section class="panel glass"><div class="section-eyebrow">PLAYER PROFILE</div><h3>إعدادات اللاعب</h3><div id="profileSummary" class="profile-summary"></div><button id="editProfileBtn" class="outline-btn full">تعديل الملف</button></section>
+          <section id="profileSettingsPanel" class="panel glass"><div class="section-eyebrow">PLAYER PROFILE</div><h3>إعدادات اللاعب</h3><div id="profileSummary" class="profile-summary"></div><button id="editProfileBtn" class="outline-btn full">تعديل الملف</button></section>
         </aside>
       </div>
-      <section class="panel glass history-panel"><div class="panel-head"><div><div class="section-eyebrow">RECENT RECORDS</div><h2>سجل الإنجازات</h2></div></div><div id="historyList" class="history-list"><p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p></div></section>
+      <section id="historyPanel" class="panel glass history-panel"><div class="panel-head"><div><div class="section-eyebrow">RECENT RECORDS</div><h2>سجل الإنجازات</h2></div></div><div id="historyList" class="history-list"><p class="muted">لسه مفيش إنجازات. أول مهمة هتبدأ السجل.</p></div></section>
       <div class="content-grid extra-systems">
-        <section class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">BOSS MISSIONS</div><h2>التحديات الكبرى</h2></div><button id="addChallengeBtn" class="outline-btn">＋ تحدي جديد</button></div><div id="challengeList" class="quest-list"><p class="muted">حوّل هدفك الكبير لمراحل صغيرة.</p></div></section>
+        <section id="challengePanel" class="panel glass"><div class="panel-head"><div><div class="section-eyebrow">BOSS MISSIONS</div><h2>التحديات الكبرى</h2></div><button id="addChallengeBtn" class="outline-btn">＋ تحدي جديد</button></div><div id="challengeList" class="quest-list"><p class="muted">حوّل هدفك الكبير لمراحل صغيرة.</p></div></section>
         <section class="panel glass"><div class="section-eyebrow">SKILL TREE</div><h2>شجرة المهارات</h2><div id="skillTrackList" class="skill-list"></div></section>
       </div>
       <div class="content-grid extra-systems">
         <section class="panel glass"><div class="section-eyebrow">TITLES COLLECTION</div><h2>الألقاب المفتوحة</h2><div id="titleList" class="collection-list"></div></section>
-        <section class="panel glass"><div class="section-eyebrow">PLAYER INVENTORY</div><h2>المقتنيات</h2><div id="inventoryList" class="collection-list"></div></section>
+        <section id="inventoryPanel" class="panel glass"><div class="section-eyebrow">PLAYER INVENTORY</div><h2>المقتنيات</h2><div id="inventoryList" class="collection-list"></div></section>
       </div>
 
       <div class="content-grid extra-systems expansion-grid">
-        <section class="panel glass"><div class="section-eyebrow">MONTHLY TRIAL / 5 DAYS</div><h2>امتحان النظام الشهري</h2><p class="muted small">امتحان موحد بوقت إغلاق ثابت. أكمل المهام قبل انتهاء الخمسة أيام لتحصل على مكافأة الخبرة المحددة.</p><div id="examList" class="quest-list"><p class="muted">جاري تحميل الامتحانات...</p></div></section>
-        <section class="panel glass"><div class="section-eyebrow">HELL MODE</div><h2>مستوى صعوبة النظام</h2><p class="muted small">الصعوبة تغيّر طول المهام وتحديات التعلم، وليس الضغط البدني أو تقليل الراحة.</p><label>وضع النظام<select id="difficultySelect"><option value="easy">Easy · هادئ</option><option value="normal">Normal · عادي</option><option value="hard">Hard · متقدم</option><option value="hell">Hell · طويل المدى</option></select></label><p id="difficultyNote" class="message"></p></section>
+        <section id="examsPanel" class="panel glass"><div class="section-eyebrow">MONTHLY TRIAL / 5 DAYS</div><h2>امتحان النظام الشهري</h2><p class="muted small">امتحان موحد بوقت إغلاق ثابت. أكمل المهام قبل انتهاء الخمسة أيام لتحصل على مكافأة الخبرة المحددة.</p><div id="examList" class="quest-list"><p class="muted">جاري تحميل الامتحانات...</p></div></section>
+        <section id="difficultyPanel" class="panel glass"><div class="section-eyebrow">HELL MODE</div><h2>مستوى صعوبة النظام</h2><p class="muted small">الصعوبة تغيّر طول المهام وتحديات التعلم، وليس الضغط البدني أو تقليل الراحة.</p><label>وضع النظام<select id="difficultySelect"><option value="easy">Easy · هادئ</option><option value="normal">Normal · عادي</option><option value="hard">Hard · متقدم</option><option value="hell">Hell · طويل المدى</option></select></label><p id="difficultyNote" class="message"></p></section>
       </div>
       <div class="content-grid extra-systems expansion-grid">
-        <section class="panel glass"><div class="section-eyebrow">NUTRITION SYSTEM</div><h2>النظام الغذائي المتوازن</h2><p class="muted small">سجّل المتاح عندك، وخلي النظام يساعدك تختار وجبات متنوعة من غير حرمان أو حسابات قاسية.</p><label>الأطعمة الموجودة في البيت<input id="pantryInput" placeholder="مثلاً: بيض، فول، أرز، زبادي، خضار"></label><button id="savePantryBtn" class="outline-btn full">حفظ الأطعمة المتاحة</button><div class="meal-suggestion-actions"><button id="suggestMealBtn" class="outline-btn" type="button">من الموجود في البيت</button><button id="generalMealBtn" class="outline-btn" type="button">أفكار وجبات عامة</button></div><div id="mealSuggestions" class="meal-suggestions"></div><form id="nutritionForm" class="nutrition-form"><label>نوع الوجبة<select id="mealType"><option value="breakfast">فطار</option><option value="lunch">غداء</option><option value="dinner">عشاء</option><option value="snack">وجبة خفيفة</option><option value="water">شرب مياه</option></select></label><label>ماذا تناولت؟<input id="mealFoods" placeholder="اكتب الأطعمة أو المشروبات"></label><label>ملاحظة اختيارية<input id="mealNote" maxlength="500" placeholder="مثلاً: وجبة في البيت"></label><button class="primary-btn full" type="submit">إضافة للسجل</button></form><div id="nutritionList" class="nutrition-list"></div></section>
-        <section class="panel glass movement-panel"><div class="section-eyebrow">CAMERA TRAINING / LIVE COUNTER</div><h2>تدريب الكاميرا</h2><p class="muted small">اختار تمرينًا مدعومًا، وابدأ العدّ. الكاميرا تفضل تعدّ لحد ما تضغط إيقاف؛ النقاط اليومية محدودة عشان الراحة تفضل جزءًا من النظام.</p><label>التمرين<select id="movementExercise"><option value="wall_pushup">ضغط الحائط</option><option value="bicep_curl">ثني الذراع</option><option value="squat">سكوات</option><option value="overhead_press">ضغط الكتف</option><option value="lateral_raise">رفع الذراع جانبًا</option><option value="knee_raise">رفع الركبة</option><option value="side_leg_raise">رفع الرجل جانبًا</option></select></label><button id="startMovementCamera" class="primary-btn full" type="button">ابدأ العد بالكاميرا</button><p class="muted small">العدّ تقديري وقد يخطئ؛ ثبّت الهاتف وأظهر جسمك بوضوح. توقف لو شعرت بألم أو دوخة، ولا تحتاج لمواصلة التمرين للحصول على النقاط.</p><div id="movementFeedback" class="meal-suggestions">كل تكرار صحيح يضيف نقطة حتى حد 20 XP يوميًا.</div></section><section class="panel glass"><div class="section-eyebrow">3D TRAINING GUIDE</div><h2>شرح الحركة</h2><p class="muted small">نموذج توضيحي مبسط للحركة الآمنة. الشرح منفصل عن الامتحان والكاميرا.</p><div id="threeTrainer" class="trainer-3d"><div class="trainer-loading">جاري تحميل نموذج الحركة ثلاثي الأبعاد…</div></div><div class="trainer-controls"><button id="playMotionDemo" class="outline-btn" type="button">▶ اعرض الحركة</button><button id="resetMotionDemo" class="outline-btn" type="button">إعادة ضبط</button></div><h3>شرح ضغط الحائط</h3><ol class="guide-steps"><li>قف أمام حائط ثابت وضع كفيك عليه بارتفاع مريح.</li><li>اثنِ المرفقين قليلًا ثم ادفع برفق للعودة لوضع البداية.</li><li>تحرك ببطء، وتوقف عند الألم أو الدوخة. الراحة مسموحة دائمًا.</li></ol><p class="muted small">النموذج ثلاثي الأبعاد للشرح فقط. لا يفتح الكاميرا هنا؛ الكاميرا مخصصة لمهمة الامتحان.</p></section>
+        <section id="nutritionPanel" class="panel glass"><div class="section-eyebrow">NUTRITION SYSTEM</div><h2>النظام الغذائي المتوازن</h2><p class="muted small">سجّل المتاح عندك، وخلي النظام يساعدك تختار وجبات متنوعة من غير حرمان أو حسابات قاسية.</p><label>الأطعمة الموجودة في البيت<input id="pantryInput" placeholder="مثلاً: بيض، فول، أرز، زبادي، خضار"></label><button id="savePantryBtn" class="outline-btn full">حفظ الأطعمة المتاحة</button><div class="meal-suggestion-actions"><button id="suggestMealBtn" class="outline-btn" type="button">من الموجود في البيت</button><button id="generalMealBtn" class="outline-btn" type="button">أفكار وجبات عامة</button></div><div id="mealSuggestions" class="meal-suggestions"></div><form id="nutritionForm" class="nutrition-form"><label>نوع الوجبة<select id="mealType"><option value="breakfast">فطار</option><option value="lunch">غداء</option><option value="dinner">عشاء</option><option value="snack">وجبة خفيفة</option><option value="water">شرب مياه</option></select></label><label>ماذا تناولت؟<input id="mealFoods" placeholder="اكتب الأطعمة أو المشروبات"></label><label>ملاحظة اختيارية<input id="mealNote" maxlength="500" placeholder="مثلاً: وجبة في البيت"></label><button class="primary-btn full" type="submit">إضافة للسجل</button></form><div id="nutritionList" class="nutrition-list"></div></section>
+        <section id="movementPanel" class="panel glass movement-panel"><div class="section-eyebrow">CAMERA TRAINING / LIVE COUNTER</div><h2>تدريب الكاميرا</h2><p class="muted small">اختار تمرينًا مدعومًا، وابدأ العدّ. الكاميرا تفضل تعدّ لحد ما تضغط إيقاف؛ النقاط اليومية محدودة عشان الراحة تفضل جزءًا من النظام.</p><label>التمرين<select id="movementExercise"><option value="wall_pushup">ضغط الحائط</option><option value="bicep_curl">ثني الذراع</option><option value="squat">سكوات</option><option value="overhead_press">ضغط الكتف</option><option value="lateral_raise">رفع الذراع جانبًا</option><option value="knee_raise">رفع الركبة</option><option value="side_leg_raise">رفع الرجل جانبًا</option></select></label><button id="startMovementCamera" class="primary-btn full" type="button">ابدأ العد بالكاميرا</button><p class="muted small">العدّ تقديري وقد يخطئ؛ ثبّت الهاتف وأظهر جسمك بوضوح. توقف لو شعرت بألم أو دوخة، ولا تحتاج لمواصلة التمرين للحصول على النقاط.</p><div id="movementFeedback" class="meal-suggestions">كل تكرار صحيح يضيف نقطة حتى حد 20 XP يوميًا.</div></section><section id="trainingGuidePanel" class="panel glass"><div class="section-eyebrow">3D TRAINING GUIDE</div><h2>شرح الحركة</h2><p class="muted small">نموذج توضيحي مبسط للحركة الآمنة. الشرح منفصل عن الامتحان والكاميرا.</p><div id="threeTrainer" class="trainer-3d"><div class="trainer-loading">جاري تحميل نموذج الحركة ثلاثي الأبعاد…</div></div><div class="trainer-controls"><button id="playMotionDemo" class="outline-btn" type="button">▶ اعرض الحركة</button><button id="resetMotionDemo" class="outline-btn" type="button">إعادة ضبط</button></div><h3>شرح ضغط الحائط</h3><ol class="guide-steps"><li>قف أمام حائط ثابت وضع كفيك عليه بارتفاع مريح.</li><li>اثنِ المرفقين قليلًا ثم ادفع برفق للعودة لوضع البداية.</li><li>تحرك ببطء، وتوقف عند الألم أو الدوخة. الراحة مسموحة دائمًا.</li></ol><p class="muted small">النموذج ثلاثي الأبعاد للشرح فقط. لا يفتح الكاميرا هنا؛ الكاميرا مخصصة لمهمة الامتحان.</p></section>
       </div>
 
 <div class="content-grid extra-systems expansion-grid solo-tools-grid">
-  <section class="panel glass focus-arena-panel">
+  <section id="focusPanel" class="panel glass focus-arena-panel">
     <div class="section-eyebrow">MIND TRAINING / FOCUS ARENA</div>
     <h2>ساحة التركيز</h2>
     <p class="muted small">حوّل وقتك إلى جلسة هادئة لهدف واحد. اختار مدة مناسبة، وخد استراحة بين الجلسات. إكمال المؤقت لا يمنح نقاط XP تلقائيًا.</p>
@@ -147,7 +188,7 @@
     <p id="focusMessage" class="focus-message" aria-live="polite">ابدأ بهدف واحد، ومش مطلوب تكمّل لو محتاج راحة.</p>
     <div class="focus-stats" id="focusTodayStats">جلسات اليوم: 0 · وقت التركيز: 0 دقيقة</div>
   </section>
-  <section class="panel glass codex-panel">
+  <section id="codexPanel" class="panel glass codex-panel">
     <div class="section-eyebrow">PLAYER CODEX / DAILY REFLECTION</div>
     <h2>دفتر تطور اللاعب</h2>
     <p class="muted small">صفحة صغيرة تساعدك تلاحظ ما تعلمته وتختار خطوة واقعية لليوم التالي.</p>
@@ -222,7 +263,7 @@
   </div>
   <p class="muted small">البرنامج يبني المهارة والقوة بالتدرّج؛ لا توجد نتيجة شكلية مضمونة خلال أسبوع، ولا حاجة للتدريب حتى الإنهاك.</p>
 </section>
-      <section class="panel glass leaderboard-panel"><div class="section-eyebrow">GLOBAL RANKING</div><h2>ترتيب اللاعبين</h2><label class="optin-row"><input id="leaderboardOptIn" type="checkbox"> أسمح بعرض اسمي المستعار ونقاط الخبرة في الترتيب العام</label><p class="muted small">المشاركة اختيارية. لن تظهر بيانات حسابك أو بريدك الإلكتروني.</p><div class="board-tabs"><button type="button" class="board-tab active" data-board="total">الإجمالي</button><button type="button" class="board-tab" data-board="weekly">الأسبوع</button><button type="button" class="board-tab" data-board="monthly">الشهر</button></div><div id="leaderboardList" class="leaderboard-list"><p class="muted">جاري تحميل الترتيب...</p></div></section>
+      <section id="leaderboardPanel" class="panel glass leaderboard-panel"><div class="section-eyebrow">GLOBAL RANKING</div><h2>ترتيب اللاعبين</h2><label class="optin-row"><input id="leaderboardOptIn" type="checkbox"> أسمح بعرض اسمي المستعار ونقاط الخبرة في الترتيب العام</label><p class="muted small">المشاركة اختيارية. لن تظهر بيانات حسابك أو بريدك الإلكتروني.</p><div class="board-tabs"><button type="button" class="board-tab active" data-board="total">الإجمالي</button><button type="button" class="board-tab" data-board="weekly">الأسبوع</button><button type="button" class="board-tab" data-board="monthly">الشهر</button></div><div id="leaderboardList" class="leaderboard-list"><p class="muted">جاري تحميل الترتيب...</p></div></section>
       <footer class="footer-note">SOLO SYSTEM · نظامك، رحلتك، وتقدمك أنت.</footer>
     </section>
   </main>
