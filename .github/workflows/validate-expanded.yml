@@ -64,7 +64,7 @@ jobs:
           if (missingAssets.length) throw new Error("Missing local assets: " + missingAssets.join(", "));
 
           const app = fs.readFileSync("expanded/app.js", "utf8");
-          const usedImages = new Set([...app.matchAll(/\.\.\/character-images\/[^"']+/g)].map((match) => match[0]));
+          const usedImages = new Set([...app.matchAll(/\.\/character-images\/[^"']+/g)].map((match) => match[0]));
           const worker = fs.readFileSync("expanded/sw.js", "utf8");
           const cacheMatch = worker.match(/const APP_FILES = (\[[\s\S]*?\]);/);
           if (!cacheMatch) throw new Error("Service worker APP_FILES list not found");
