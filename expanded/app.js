@@ -64,6 +64,18 @@ const MENTOR_CHARACTERS = [
     dailyCategory:"personal"
   },
   {
+    id:"luffy",name:"مونكي دي لوفي",world:"ONE PIECE",rank:"B",
+    formImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    mentorImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    unlockLabel:"المستوى 6 و 600 XP",unlock:s=>s.level>=6&&s.xp>=600,
+    style:"الاستمرارية وروح الفريق وحب التعلّم",
+    quote:"التقدم مش لازم يكون لوحدك؛ شارك هدفك، وكمّل بخطوة مناسبة ليك.",
+    focus:"الاستمرارية والتعاون",
+    attributes:{speed:3,functional_strength:3,endurance:4,mobility:3,balance:3,focus:3,recovery:3},
+    dailyTask:"اختار هدفًا صغيرًا، واكتب خطوة واحدة تقدر تنفذها النهارده.",
+    dailyCategory:"personal"
+  },
+  {
     id:"tanjiro",name:"كامادو تانجيرو",world:"DEMON SLAYER",rank:"B",
     formImage:"./character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
     mentorImage:"./character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
@@ -89,7 +101,6 @@ const MENTOR_CHARACTERS = [
   }
 ];
 const EXTRA_CHARACTER_ART = [
-  {id:"extra_01",title:"شخصية إضافية 01",image:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg"},
   {id:"extra_02",title:"شخصية إضافية 02",image:"./character-images/IMG_21c391f2-7e15-443a-a001-23d1079cf42f.jpg"},
   {id:"extra_03",title:"شخصية إضافية 03",image:"./character-images/IMG_41ef5933-6bef-4403-8abc-6e0e629571f8.jpg"},
   {id:"extra_04",title:"شخصية إضافية 04",image:"./character-images/IMG_8aac6c5b-060d-4c1e-8640-06ee09ffad9c.jpg"}
@@ -411,6 +422,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   $("quoteText").textContent = quotes[new Date().getDate()%quotes.length];
   renderMentorPanel();
   renderWeeklyOverview(weekly);
+  $("mentorId").value = profile?.player_goal?.mentor_id || $("mentorId").value || "jinwoo";
   renderMentorChooser();
   const icons = {study:"📚",movement:"⚡",wellbeing:"🌙",skill:"🧠",personal:"✦"};
   $("questList").innerHTML = quests.length ? quests.map(q=>{
