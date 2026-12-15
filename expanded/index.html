@@ -7,6 +7,7 @@
   <meta name="description" content="SOLO SYSTEM — نظامك الشخصي للتطور والإنجاز">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./power-training.css">
   <title>SOLO SYSTEM</title>
 </head>
 <body>
@@ -74,7 +75,7 @@
     </section>
 
     <section id="dashboardView" class="dashboard hidden">
-      <div class="welcome-row"><div><div class="section-eyebrow">PLAYER STATUS / ONLINE</div><h1>أهلاً، <span id="playerName">Player</span></h1><p class="muted" id="dailyLine">رحلتك بتبدأ بخطوة صغيرة.</p></div><div class="rank-seal"><span>RANK</span><b id="rankValue">E</b><small id="levelValue">LV. 1</small></div></div>
+      <div class="welcome-row"><div><div class="section-eyebrow">PLAYER STATUS / ONLINE</div><h1>أهلاً، <span id="playerName">Player</span></h1><p class="muted" id="dailyLine">رحلتك بتبدأ بخطوة صغيرة.</p></div><div class="rank-seal"><span>RANK</span><b id="rankValue">E</b><small id="levelValue">LV. 1</small></div><button id="powerTrainingJump" class="outline-btn power-training-jump" type="button">فتح مختبر التدريب</button></div>
       <div class="stats-grid">
         <article class="stat-card glass"><span class="stat-label">إجمالي الخبرة</span><strong id="xpValue">0 <small>XP</small></strong><div class="xp-track"><i id="xpBar"></i></div><small id="xpNext">100 XP للمستوى التالي</small></article>
         <article class="stat-card glass"><span class="stat-label">المهام المكتملة</span><strong id="completedValue">0</strong><small>إنجاز وراء إنجاز</small></article>
@@ -168,7 +169,60 @@
   </section>
 </div>
 
-<section class="panel glass leaderboard-panel"><div class="section-eyebrow">GLOBAL RANKING</div><h2>ترتيب اللاعبين</h2><label class="optin-row"><input id="leaderboardOptIn" type="checkbox"> أسمح بعرض اسمي المستعار ونقاط الخبرة في الترتيب العام</label><p class="muted small">المشاركة اختيارية. لن تظهر بيانات حسابك أو بريدك الإلكتروني.</p><div class="board-tabs"><button type="button" class="board-tab active" data-board="total">الإجمالي</button><button type="button" class="board-tab" data-board="weekly">الأسبوع</button><button type="button" class="board-tab" data-board="monthly">الشهر</button></div><div id="leaderboardList" class="leaderboard-list"><p class="muted">جاري تحميل الترتيب...</p></div></section>
+
+<section id="powerTrainingLab" class="panel glass power-training-lab" aria-labelledby="powerTrainingHeading">
+  <div class="power-training-head">
+    <div>
+      <div class="section-eyebrow">UPPER BODY POWER / 3D COACH</div>
+      <h2 id="powerTrainingHeading">مختبر قوة الجزء العلوي</h2>
+      <p class="muted small">تمارين الصورة مع شرح خطوة بخطوة ونموذج 3D قابل للتدوير. اختر اليوم ثم اختر الحركة لمشاهدة طريقة أدائها.</p>
+    </div>
+    <span class="power-training-chip">3 جلسات غير متتالية أسبوعيًا</span>
+  </div>
+  <div class="power-day-tabs" role="group" aria-label="اختيار يوم التدريب">
+    <button type="button" data-power-day="day1" class="active" aria-pressed="true">اليوم 1 · الدفع</button>
+    <button type="button" data-power-day="day2" aria-pressed="false">اليوم 2 · القبضة والأستيك</button>
+    <button type="button" data-power-day="day3" aria-pressed="false">اليوم 3 · التحكم</button>
+  </div>
+  <div class="power-training-summary">
+    <div><strong id="powerDayTitle">اليوم الأول · دفع وتحكم الكتف</strong><br><small id="powerDayFocus">الصدر والكتف والترايسبس والثبات</small></div>
+    <label class="small">اختيار اليوم<select id="powerDaySelect"><option value="day1">اليوم الأول</option><option value="day2">اليوم الثاني</option><option value="day3">اليوم الثالث</option></select></label>
+  </div>
+  <div class="power-training-grid">
+    <div>
+      <div id="powerExerciseList" class="power-exercise-list" aria-label="تمارين اليوم"></div>
+      <div class="power-safety-note">
+        **تنظيم آمن:** ابدأ بإحماء 5–10 دقائق، ومجموعة واحدة أو مجموعتين بمقاومة خفيفة، واترك 60–120 ثانية راحة عند الحاجة. وزّع الجلسات على أيام غير متتالية، وخلّي جودة الحركة أهم من عدد التكرارات. أوقف التمرين عند الألم أو الدوخة، واطلب إشراف شخص مؤهل خصوصًا مع أحزمة المقاومة.
+      </div>
+    </div>
+    <div class="power-coach-column">
+      <div id="powerTrainer3D" class="power-3d-stage" aria-label="نموذج شخص ثلاثي الأبعاد لشرح التمرين">
+        <div class="trainer-loading">جاري تحميل مدرب الحركة ثلاثي الأبعاد…</div>
+        <div id="power3dCaption" class="power-3d-caption">نموذج 3D توضيحي</div>
+      </div>
+      <div class="power-motion-actions">
+        <button id="powerPlayMotion" class="primary-btn" type="button">▶ اعرض الحركة</button>
+        <button id="powerResetMotion" class="outline-btn" type="button">إعادة الضبط</button>
+      </div>
+      <p id="powerMotionStatus" class="power-motion-status" aria-live="polite">اسحب النموذج لتدويره، ثم شغّل الحركة.</p>
+      <article class="power-exercise-detail">
+        <h3 id="powerExerciseTitle">Push-ups · الضغط</h3>
+        <p id="powerExerciseDose" class="power-exercise-dose">1–2 مجموعة × 8–10 تكرارات</p>
+        <ol id="powerExerciseSteps"></ol>
+        <p id="powerExerciseCues" class="power-exercise-cues"></p>
+      </article>
+    </div>
+  </div>
+  <div class="section-eyebrow" style="margin-top:18px">8-WEEK TECHNIQUE PROGRESSION</div>
+  <div class="power-progression">
+    <article><b>الأسبوع 1–2</b><span>تعلم الوضع الصحيح ومجموعة واحدة عند الحاجة.</span></article>
+    <article><b>الأسبوع 3–4</b><span>انتقل إلى مجموعتين فقط إذا بقيت الحركة مريحة ومتقنة.</span></article>
+    <article><b>الأسبوع 5–6</b><span>زِد التكرارات تدريجيًا أو استخدم أستيكًا أخف/أقوى قليلًا، وليس الاثنين معًا.</span></article>
+    <article><b>الأسبوع 7–8</b><span>حافظ على الأداء، وخفّف الحمل عند التعب بدل مطاردة أرقام أعلى.</span></article>
+  </div>
+  <p class="muted small">البرنامج يبني المهارة والقوة بالتدرّج؛ لا توجد نتيجة شكلية مضمونة خلال أسبوع، ولا حاجة للتدريب حتى الإنهاك.</p>
+</section>
+      <section class="panel glass leaderboard-panel"><div class="section-eyebrow">GLOBAL RANKING</div><h2>ترتيب اللاعبين</h2><label class="optin-row"><input id="leaderboardOptIn" type="checkbox"> أسمح بعرض اسمي المستعار ونقاط الخبرة في الترتيب العام</label><p class="muted small">المشاركة اختيارية. لن تظهر بيانات حسابك أو بريدك الإلكتروني.</p><div class="board-tabs"><button type="button" class="board-tab active" data-board="total">الإجمالي</button><button type="button" class="board-tab" data-board="weekly">الأسبوع</button><button type="button" class="board-tab" data-board="monthly">الشهر</button></div><div id="leaderboardList" class="leaderboard-list"><p class="muted">جاري تحميل الترتيب...</p></div></section>
       <footer class="footer-note">SOLO SYSTEM · نظامك، رحلتك، وتقدمك أنت.</footer>
     </section>
   </main>
@@ -188,5 +242,6 @@
   <script src="./app.js"></script>
   <script type="module" src="./camera.js"></script>
   <script type="module" src="./trainer3d.js"></script>
+  <script type="module" src="./power-training.js"></script>
 </body>
 </html>
