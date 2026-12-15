@@ -59,6 +59,17 @@ jobs:
           const missingIds = [...references].filter((id) => !idSet.has(id));
           if (missingIds.length) throw new Error("Missing DOM IDs: " + missingIds.join(", "));
 
+          const scrollTargets = [...html.matchAll(/data-scroll-target=["']([^"']+)["']/g)].map((match) => match[1]);
+          const missingScrollTargets = [...new Set(scrollTargets.filter((target) => !idSet.has(target)))];
+          if (missingScrollTargets.length) throw new Error("Missing navigation targets: " + missingScrollTargets.join(", "));
+
+          if (!/id:"luffy"[^]*?formImage:"\.\/character-images\/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5\.jpg"/.test(js)) {
+            throw new Error("The uploaded Luffy portrait is not mapped to the Luffy mentor.");
+          }
+          if (/id:"kakashi"[^]*?formImage:"\.\/character-images\/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5\.jpg"/.test(js)) {
+            throw new Error("The Luffy portrait is still assigned to Kakashi.");
+          }
+
           const localUrls = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
             .map((match) => match[1])
             .filter((url) => !/^(https?:|data:|#|mailto:|tel:)/i.test(url));
@@ -76,5 +87,5 @@ jobs:
             if (!fs.existsSync(path.resolve("expanded", image))) throw new Error("Mentor image file missing: " + image);
           }
 
-          console.log("Expanded edition checks passed:", ids.length, "unique IDs;", references.size, "DOM references;", localUrls.length, "local HTML assets;", usedImages.size, "mentor images.");
+          console.log("Expanded edition checks passed:", ids.length, "unique IDs;", references.size, "DOM references;", scrollTargets.length, "navigation targets;", localUrls.length, "local HTML assets;", usedImages.size, "mentor images.");
           NODE
