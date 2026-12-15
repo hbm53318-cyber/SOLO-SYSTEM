@@ -94,6 +94,15 @@
           </div>
         </div>
       </section>
+      <section id="dashboardMentorRoster" class="panel glass mentor-roster-panel hidden" aria-label="اختيار المرشد">
+        <div class="panel-head">
+          <div><div class="section-eyebrow">MENTOR ROSTER · 12 CHARACTERS</div><h2>اختار مرشدك</h2></div>
+          <button id="closeMentorRosterBtn" class="outline-btn" type="button">إغلاق</button>
+        </div>
+        <p class="muted small">كل مرشد له أسلوب ومهام مختلفة. الشخصيات المقفولة بتفتح تدريجيًا مع تقدمك، وتقدر تختار المتاح منها في أي وقت.</p>
+        <div id="dashboardMentorChooser" class="mentor-grid"></div>
+        <p id="dashboardMentorNote" class="mentor-picker-note" aria-live="polite"></p>
+      </section>
       <section class="weekly-overview glass" aria-label="ملخص الأسبوع">
         <div class="weekly-overview-copy"><div class="section-eyebrow">WEEKLY BALANCE</div><h3>ميزان الأسبوع</h3><p id="weeklySummary" class="muted small">جاري حساب الأيام التي سُجّل فيها إنجاز.</p><small>اليوم بدون تسجيل مش معناه تأخّر؛ الراحة والمساحة الشخصية جزء من التوازن.</small></div>
         <div id="weeklyDays" class="weekly-days" aria-live="polite"></div>
