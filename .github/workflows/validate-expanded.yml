@@ -32,6 +32,7 @@ jobs:
           node --check expanded/sw.js
           node --input-type=module --check < expanded/camera.js
           node --input-type=module --check < expanded/trainer3d.js
+          node --input-type=module --check < expanded/power-training.js
 
       - name: Validate manifests, DOM references, and local assets
         run: |
@@ -48,7 +49,7 @@ jobs:
           const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
           if (duplicates.length) throw new Error("Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 
-          const js = ["expanded/app.js", "expanded/camera.js", "expanded/trainer3d.js"]
+          const js = ["expanded/app.js", "expanded/camera.js", "expanded/trainer3d.js", "expanded/power-training.js"]
             .map((file) => fs.readFileSync(file, "utf8")).join("\n");
           const references = new Set([
             ...[...js.matchAll(/\$\(["']([^"']+)["']\)/g)].map((match) => match[1]),
