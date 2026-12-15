@@ -108,3 +108,16 @@
 .codex-status{color:#8fe6c8;font-size:10px}
 @media(max-width:700px){.solo-tools-grid{grid-template-columns:1fr}.focus-actions{grid-template-columns:1.2fr 1fr 1fr}}
 @media(max-width:420px){.focus-settings{grid-template-columns:1fr}.focus-actions button{font-size:9px;padding:9px 5px}.focus-clock-wrap{padding:16px 22px}}
+
+/* In-dashboard mentor selection */
+.mentor-roster-panel{margin:0 0 16px;padding:16px;border-color:#58ccf477;background:linear-gradient(135deg,#08162b,#11172f 58%,#1a1731);box-shadow:inset 0 0 32px #54caff0a,0 12px 35px #02071155}
+.mentor-roster-panel .panel-head{align-items:center}
+.mentor-roster-panel .panel-head h2{margin:3px 0 0;font-size:clamp(18px,2vw,24px);color:#effaff}
+.mentor-roster-panel>p{font-size:11px;line-height:1.8}
+.mentor-roster-panel .mentor-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:14px}
+.mentor-roster-panel .mentor-choice{min-height:100px;grid-template-columns:70px minmax(0,1fr);border-color:#4c83aa77;background:linear-gradient(145deg,#10223d,#090f20)}
+.mentor-roster-panel .mentor-choice-art{width:70px;height:82px}
+.mentor-roster-panel .mentor-choice-copy b{font-size:12px}
+.mentor-roster-panel .mentor-choice-copy small,.mentor-roster-panel .mentor-choice-copy em{font-size:9px}
+.mentor-roster-panel .mentor-choice.selected{border-color:#ffcf78;box-shadow:0 0 20px #f5ce7720}
+@media(max-width:420px){.mentor-roster-panel .mentor-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mentor-roster-panel .mentor-choice{grid-template-columns:50px minmax(0,1fr);min-height:86px;padding:7px}.mentor-roster-panel .mentor-choice-art{width:50px;height:65px}.mentor-roster-panel .mentor-choice-copy b{font-size:10px}}
