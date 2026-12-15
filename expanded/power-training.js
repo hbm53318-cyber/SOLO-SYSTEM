@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -213,7 +214,7 @@ function buildScene() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.replaceChildren(renderer.domElement);
-  controls = new (awaitControls())(camera, renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 1.0, 0);
   controls.enableDamping = true;
   controls.enablePan = false;
@@ -251,9 +252,6 @@ function buildScene() {
   renderer.setAnimationLoop(animate);
 }
 
-function awaitControls() {
-  return OrbitControls;
-}
 
 function resetPose() {
   if (!avatar) return;
@@ -312,7 +310,7 @@ function animate(time) {
       elbows.forEach((joint, i) => joint.rotation.z = (i ? -1 : 1) * phase * 0.6);
     }
   }
-  avatar.rotation.y += Math.sin(time / 3200) * 0.0007;
+  avatar.rotation.y = Math.sin(time / 3200) * 0.08;
   renderer.render(scene, camera);
 }
 
