@@ -17,8 +17,8 @@ const MENTOR_RANK_WEIGHT = {E:0,D:1,C:2,B:3,A:4,S:5,SS:6};
 const MENTOR_CHARACTERS = [
   {
     id:"jinwoo",name:"سونغ جين وو",world:"SOLO LEVELING",rank:"E",
-    formImage:"../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
-    mentorImage:"../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    formImage:"./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    mentorImage:"./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
     unlockLabel:"متاح من البداية",unlock:s=>true,
     style:"التدرّج الهادئ وبناء العادات خطوة بخطوة",
     quote:"مش مطلوب منك تبقى كامل النهارده؛ اختار خطوة واحدة تقدر تكملها.",
@@ -29,8 +29,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"naruto",name:"ناروتو أوزوماكي",world:"NARUTO",rank:"D",
-    formImage:"../character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
-    mentorImage:"../character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    formImage:"./character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    mentorImage:"./character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
     unlockLabel:"المستوى 2 و 100 XP",unlock:s=>s.level>=2&&s.xp>=100,
     style:"الاستمرارية والتعلّم وروح الفريق",
     quote:"كل محاولة بتعلّمك حاجة جديدة. خليك ثابت، واطلب المساعدة وقت ما تحتاج.",
@@ -41,8 +41,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"goku",name:"سون غوكو",world:"DRAGON BALL",rank:"C",
-    formImage:"../character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
-    mentorImage:"../character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
+    formImage:"./character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
+    mentorImage:"./character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
     unlockLabel:"المستوى 3 و 250 XP",unlock:s=>s.level>=3&&s.xp>=250,
     style:"حب التعلّم والتطور المتوازن",
     quote:"التطور مش سباق مع حد؛ جرّب، تعلّم، وخلي التقدم مناسبًا لظروفك.",
@@ -53,8 +53,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"asta",name:"أستا",world:"BLACK CLOVER",rank:"C",
-    formImage:"../character-images/IMG_9cbee220-a5cc-4245-bc86-b907dc9f2e91.jpg",
-    mentorImage:"../character-images/IMG_0802c1df-a8e5-49c5-82cf-abf026e81e5e.jpg",
+    formImage:"./character-images/IMG_9cbee220-a5cc-4245-bc86-b907dc9f2e91.jpg",
+    mentorImage:"./character-images/IMG_0802c1df-a8e5-49c5-82cf-abf026e81e5e.jpg",
     unlockLabel:"المستوى 4 و 350 XP",unlock:s=>s.level>=4&&s.xp>=350,
     style:"المثابرة وتقسيم الأهداف إلى خطوات",
     quote:"خلي هدفك واضح وخطوتك صغيرة؛ الاستمرار أذكى من الضغط على نفسك.",
@@ -64,9 +64,21 @@ const MENTOR_CHARACTERS = [
     dailyCategory:"personal"
   },
   {
+    id:"luffy",name:"مونكي دي لوفي",world:"ONE PIECE",rank:"B",
+    formImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    mentorImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    unlockLabel:"المستوى 6 و 600 XP",unlock:s=>s.level>=6&&s.xp>=600,
+    style:"الاستمرارية وروح الفريق وحب التعلّم",
+    quote:"التقدم مش لازم يكون لوحدك؛ شارك هدفك، وكمّل بخطوة مناسبة ليك.",
+    focus:"الاستمرارية والتعاون",
+    attributes:{speed:3,functional_strength:3,endurance:4,mobility:3,balance:3,focus:3,recovery:3},
+    dailyTask:"اختار هدفًا صغيرًا، واكتب خطوة واحدة تقدر تنفذها النهارده.",
+    dailyCategory:"personal"
+  },
+  {
     id:"tanjiro",name:"كامادو تانجيرو",world:"DEMON SLAYER",rank:"B",
-    formImage:"../character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
-    mentorImage:"../character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
+    formImage:"./character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
+    mentorImage:"./character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
     unlockLabel:"المستوى 5 و 500 XP",unlock:s=>s.level>=5&&s.xp>=500,
     style:"الهدوء والانتباه والتعلّم المتواصل",
     quote:"خد وقتك وافهم الخطوة قبل ما تبدأها؛ الهدوء جزء من القوة.",
@@ -76,21 +88,9 @@ const MENTOR_CHARACTERS = [
     dailyCategory:"study"
   },
   {
-    id:"kakashi",name:"كاكاشي هاتاكي",world:"NARUTO",rank:"B",
-    formImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
-    mentorImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
-    unlockLabel:"المستوى 6 و 550 XP",unlock:s=>s.level>=6&&s.xp>=550,
-    style:"الملاحظة والتخطيط والتعلّم المتوازن",
-    quote:"لاحظ التفاصيل، افهم الموقف، وبعدها اختار خطوتك بهدوء.",
-    focus:"الملاحظة وتنظيم الأولويات",
-    attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:4,focus:5,recovery:4},
-    dailyTask:"رتّب معلومة اتعلمتها النهارده في ثلاث نقاط واضحة.",
-    dailyCategory:"study"
-  },
-  {
     id:"yami",name:"يامي سوكيهيرو",world:"BLACK CLOVER",rank:"B",
-    formImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
-    mentorImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
+    formImage:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
+    mentorImage:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
     unlockLabel:"رتبة B و 1,200 XP",unlock:s=>(MENTOR_RANK_WEIGHT[s.rank]||0)>=3&&s.xp>=1200,
     style:"الثبات والتحكم وتنظيم الأولويات",
     quote:"اختار أولويتك بوضوح، واشتغل عليها بإيقاع تقدر تحافظ عليه.",
@@ -99,6 +99,11 @@ const MENTOR_CHARACTERS = [
     dailyTask:"رتّب أولويتين لليوم، واختار واحدة تبدأ بها من غير استعجال.",
     dailyCategory:"personal"
   }
+];
+const EXTRA_CHARACTER_ART = [
+  {id:"extra_02",title:"شخصية إضافية 02",image:"./character-images/IMG_21c391f2-7e15-443a-a001-23d1079cf42f.jpg"},
+  {id:"extra_03",title:"شخصية إضافية 03",image:"./character-images/IMG_41ef5933-6bef-4403-8abc-6e0e629571f8.jpg"},
+  {id:"extra_04",title:"شخصية إضافية 04",image:"./character-images/IMG_8aac6c5b-060d-4c1e-8640-06ee09ffad9c.jpg"}
 ];
 function playerSnapshot(){
   return {
@@ -131,8 +136,32 @@ function renderMentorChooser(){
       '<span class="mentor-choice-copy"><b>'+escapeHtml(mentor.name)+'</b><small>'+escapeHtml(mentor.world)+'</small><em>'+(unlocked?(chosen?'المرشد المختار':'متاح للاختيار'):'يفتح عند '+escapeHtml(mentor.unlockLabel))+'</em></span>'+
       (chosen?'<i class="mentor-choice-check">✓</i>':'')+'</button>';
   }).join("");
+  renderDashboardRoster(selected,snapshot);
   const chosenMentor=MENTOR_CHARACTERS.find(item=>item.id===selected)||MENTOR_CHARACTERS[0];
   $("mentorPickerNote").textContent="اختيارك الحالي: "+chosenMentor.name+" — "+chosenMentor.style+". تقدر تغيّره كل ما تفتح مرشدًا جديدًا.";
+}
+function renderDashboardRoster(selected,snapshot){
+  const list=$("dashboardCharacterList");
+  const rail=$("dashboardCharacterRail");
+  const cards=MENTOR_CHARACTERS.map(mentor=>{
+    const unlocked=mentorIsUnlocked(mentor,snapshot);
+    const chosen=selected===mentor.id;
+    const label=unlocked?(chosen?"المرشد الحالي":"اختيار المرشد"):"يفتح عند "+mentor.unlockLabel;
+    return '<button type="button" class="dashboard-character-card '+(chosen?'selected ':'')+(unlocked?'':'locked')+'" data-mentor-choice="'+mentor.id+'" '+(unlocked?'':'disabled')+' aria-pressed="'+String(chosen)+'">'+
+      '<img src="'+mentor.formImage+'" alt="" loading="lazy"><span class="dashboard-character-copy"><b>'+escapeHtml(mentor.name)+'</b><small>'+escapeHtml(mentor.world)+'</small><em>'+escapeHtml(label)+'</em></span></button>';
+  }).join("");
+  const extras=EXTRA_CHARACTER_ART.map((art,index)=>
+    '<div class="dashboard-character-card pending-character" aria-label="صورة شخصية إضافية، اسم غير مؤكد">'+
+      '<img src="'+art.image+'" alt="صورة شخصية إضافية" loading="lazy"><span class="dashboard-character-copy"><b>'+art.title+'</b><small>صورة محفوظة</small><em>الاسم يحتاج تأكيدًا</em></span></div>'
+  ).join("");
+  if(list) list.innerHTML=cards+extras;
+  if(rail) rail.innerHTML=MENTOR_CHARACTERS.map(mentor=>{
+    const unlocked=mentorIsUnlocked(mentor,snapshot);
+    const chosen=selected===mentor.id;
+    return '<button type="button" class="character-rail-card '+(chosen?'selected ':'')+(unlocked?'':'locked')+'" data-mentor-choice="'+mentor.id+'" '+(unlocked?'':'disabled')+' aria-pressed="'+String(chosen)+'"><img src="'+mentor.formImage+'" alt="" loading="lazy"><b>'+escapeHtml(mentor.name)+'</b><small>'+(chosen?'المرشد الحالي':unlocked?'متاح':'مقفل')+'</small></button>';
+  }).join("")+EXTRA_CHARACTER_ART.map(art=>
+    '<div class="character-rail-card pending-character"><img src="'+art.image+'" alt="" loading="lazy"><b>'+art.title+'</b><small>الاسم غير مؤكد</small></div>'
+  ).join("");
 }
 function renderMentorPanel(){
   const image=$("mentorHeroImage");
@@ -202,8 +231,32 @@ function localDate(date = new Date()) {
 function headers(extra={}) {
   return { apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || SUPABASE_KEY), ...extra };
 }
+let sessionRefreshPromise = null;
+async function refreshSession() {
+  if (!session?.refresh_token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة تانية.");
+  if (!sessionRefreshPromise) {
+    const previousUser = session.user || null;
+    sessionRefreshPromise = authRequest("token?grant_type=refresh_token", {refresh_token: session.refresh_token})
+      .then(data => {
+        if (!data?.access_token || !data?.refresh_token) {
+          throw new Error("تعذر تجديد جلسة الدخول. سجّل الدخول مرة تانية.");
+        }
+        const refreshed = {...data, user: data.user || previousUser};
+        storeSession(refreshed);
+        return refreshed;
+      })
+      .finally(() => { sessionRefreshPromise = null; });
+  }
+  return sessionRefreshPromise;
+}
+
 async function api(path, options={}) {
-  const res = await fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  const send = () => fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  let res = await send();
+  if (res.status === 401 && session?.refresh_token) {
+    await refreshSession();
+    res = await send();
+  }
   const text = await res.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
   if (!res.ok) throw new Error(data?.message || data?.msg || data?.error_description || "حصلت مشكلة في الاتصال. حاول تاني.");
@@ -357,6 +410,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   $("playerName").textContent = profile.display_name || "Player";
   $("rankValue").textContent = stats.current_rank || "E";
   $("levelValue").textContent = "LV. " + (stats.level || 1);
+  if($("powerLevelValue")) $("powerLevelValue").textContent = stats.level || 1;
   $("xpValue").innerHTML = (stats.total_xp || 0) + ' <small>XP</small>';
   $("completedValue").textContent = stats.completed_quests || 0;
   $("activeDaysValue").textContent = stats.active_days || 0;
@@ -368,6 +422,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   $("quoteText").textContent = quotes[new Date().getDate()%quotes.length];
   renderMentorPanel();
   renderWeeklyOverview(weekly);
+  $("mentorId").value = profile?.player_goal?.mentor_id || $("mentorId").value || "jinwoo";
   renderMentorChooser();
   const icons = {study:"📚",movement:"⚡",wellbeing:"🌙",skill:"🧠",personal:"✦"};
   $("questList").innerHTML = quests.length ? quests.map(q=>{
@@ -438,7 +493,7 @@ async function toggleChallengeStep(id, checked) {
 $("challengeForm").addEventListener("submit",async(e)=>{
   e.preventDefault();
   const title=$("challengeTitle").value.trim();
-  const stepNames=$("challengeSteps").value.split("\\n").map(x=>x.trim()).filter(Boolean);
+  const stepNames=$("challengeSteps").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   try {
     const created=await api("/rest/v1/player_challenges",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({user_id:session.user.id,title,description:$("challengeDescription").value.trim(),category:$("challengeCategory").value})});
     if (stepNames.length && created?.[0]?.id) {
@@ -479,6 +534,20 @@ $("changeMentorBtn").addEventListener("click",()=>{
   $("editProfileBtn").click();
   $("mentorChooser")?.scrollIntoView({behavior:"smooth",block:"center"});
 });
+document.addEventListener("click",event=>{
+  const card=event.target.closest("#dashboardCharacterList [data-mentor-choice], #dashboardCharacterRail [data-mentor-choice]");
+  if(!card||card.disabled)return;
+  $("editProfileBtn").click();
+  $("mentorId").value=card.dataset.mentorChoice;
+  renderMentorChooser();
+  $("mentorChooser")?.scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.addEventListener("click",event=>{
+  const trigger=event.target.closest("[data-scroll-target]");
+  if(!trigger)return;
+  const target=$(trigger.dataset.scrollTarget);
+  if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}
+});
 $("mentorChooser").addEventListener("click",event=>{
   const card=event.target.closest("[data-mentor-choice]");
   if(!card||card.disabled)return;
@@ -497,10 +566,34 @@ async function boot() {
   session = getSession();
   if (session?.access_token) {
     try {
-      const res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
-      if (res.ok) { session.user = await res.json(); storeSession(session); await enterPlayer(); return; }
-    } catch {}
-    storeSession(null);
+      let res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      if (res.status === 401 && session.refresh_token) {
+        await refreshSession();
+        res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      }
+      if (res.ok) {
+        session.user = await res.json();
+        storeSession(session);
+        await enterPlayer();
+        return;
+      }
+      if (res.status === 401 || res.status === 403) {
+        storeSession(null);
+      } else {
+        show("authView");
+        setConnected(false);
+        setMessage("authMessage","تعذر التحقق من جلسة الدخول حاليًا. بيانات الجلسة محفوظة؛ تحقق من الاتصال ثم حدّث الصفحة.",true);
+        return;
+      }
+    } catch (err) {
+      if (err instanceof TypeError) {
+        show("authView");
+        setConnected(false);
+        setMessage("authMessage","تعذر الاتصال بخدمة تسجيل الدخول. بيانات الجلسة محفوظة؛ تحقق من الاتصال وحاول مرة أخرى.",true);
+        return;
+      }
+      storeSession(null);
+    }
   }
   show("authView"); setConnected(false);
 }

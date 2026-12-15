@@ -1,0 +1,52 @@
+/* SOLO SYSTEM expanded upper-body training lab */
+.power-training-lab{margin:18px 0 24px;scroll-margin-top:88px}
+.power-training-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:16px}
+.power-training-head h2{margin:4px 0}
+.power-training-head p{margin:4px 0;line-height:1.8}
+.power-training-chip{flex:none;border:1px solid #67dfff55;background:#102541;color:#aeeeff;padding:8px 12px;border-radius:99px;font-size:10px}
+.power-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.power-day-tabs button{min-width:0;padding:11px 8px;border:1px solid #526c9566;border-radius:10px;background:#0b1428;color:#aebfdf;font:inherit;font-size:11px;font-weight:800}
+.power-day-tabs button.active{border-color:#70dfff;background:linear-gradient(120deg,#16395a,#27234c);color:#e4faff;box-shadow:inset 0 0 18px #61dfff12,0 0 16px #4fcfff17}
+.power-training-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;margin-bottom:13px;border:1px solid #5b83ae44;border-radius:10px;background:#0a1427}
+.power-training-summary strong{font-size:13px;color:#e0f3ff}
+.power-training-summary small{font-size:10px;color:#90a7ca}
+.power-training-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:14px;align-items:start}
+.power-exercise-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.power-exercise-card{display:grid;gap:5px;min-height:75px;padding:11px;text-align:right;border:1px solid #40577977;border-radius:10px;background:#0a1224;color:#e6efff;font:inherit;transition:border-color .18s,background .18s}
+.power-exercise-card strong{font-size:11px;line-height:1.6}
+.power-exercise-card small{font-size:10px;line-height:1.5;color:#8eb9d4}
+.power-exercise-card.active{border-color:#74dcff;background:linear-gradient(120deg,#142c49,#211e42);box-shadow:inset 0 0 20px #5fdfff10}
+.power-coach-column{display:grid;gap:10px}
+.power-3d-stage{height:260px;position:relative;overflow:hidden;border:1px solid #5475a055;border-radius:13px;background:radial-gradient(circle at 50% 42%,#1c3157,#080e20 76%)}
+.power-3d-stage canvas{display:block;width:100%;height:100%}
+.power-3d-caption{position:absolute;right:10px;bottom:8px;left:10px;padding:6px 9px;border:1px solid #5b7ea966;border-radius:7px;background:#071020cc;color:#aeeaff;font-size:9px;text-align:center;pointer-events:none}
+.power-3d-fallback{display:grid;place-items:center;height:100%;padding:18px;color:#a9cce6;text-align:center;font-size:11px;line-height:1.8}
+.power-motion-actions{display:flex;gap:8px}
+.power-motion-actions button{flex:1}
+.power-motion-status{min-height:18px;margin:0;color:#8ddcf4;font-size:10px}
+.power-exercise-detail{padding:14px;border:1px solid #536d944f;border-radius:11px;background:#0a1427}
+.power-exercise-detail h3{font-size:15px;margin:0 0 5px}
+.power-exercise-dose{font-size:11px;color:#8ee5ff;font-weight:800;margin:0 0 9px}
+.power-exercise-detail ol{margin:0;padding-right:19px;color:#c0cde5;font-size:10px;line-height:1.95}
+.power-exercise-detail li{padding:2px 0}
+.power-exercise-cues{margin:10px 0 0;padding:9px 10px;border-radius:8px;background:#14233a;color:#aec4dd;font-size:10px;line-height:1.8}
+.power-safety-note{margin-top:14px;padding:13px;border:1px solid #7e9c6044;border-radius:10px;background:#18231b;color:#ccdfbd;font-size:10px;line-height:1.9}
+.power-progression{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.power-progression article{padding:10px;border:1px solid #465d7b66;border-radius:9px;background:#0a1327}
+.power-progression b{display:block;color:#9fe8ff;font-size:10px;margin-bottom:4px}
+.power-progression span{display:block;color:#aabbd7;font-size:9px;line-height:1.7}
+.power-training-jump{margin-top:10px}
+@media(max-width:760px){
+ .power-training-grid{grid-template-columns:1fr}
+ .power-training-head{display:grid}
+ .power-training-chip{justify-self:start}
+ .power-exercise-list{grid-template-columns:1fr 1fr}
+ .power-progression{grid-template-columns:1fr 1fr}
+}
+@media(max-width:430px){
+ .power-day-tabs{gap:5px}
+ .power-day-tabs button{font-size:10px;padding:10px 4px}
+ .power-exercise-list{grid-template-columns:1fr}
+ .power-3d-stage{height:235px}
+ .power-progression{grid-template-columns:1fr 1fr}
+}

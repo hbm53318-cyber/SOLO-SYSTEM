@@ -1,0 +1,91 @@
+name: Validate SOLO SYSTEM Expanded Edition
+
+on:
+  push:
+    branches:
+      - "safe/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check app.js
+          node --check expanded/app.js
+          node --check sw.js
+          node --check expanded/sw.js
+          node --input-type=module --check < expanded/camera.js
+          node --input-type=module --check < expanded/trainer3d.js
+          node --input-type=module --check < expanded/power-training.js
+
+      - name: Validate manifests, DOM references, and local assets
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          for (const file of ["manifest.webmanifest", "expanded/manifest.webmanifest"]) {
+            JSON.parse(fs.readFileSync(file, "utf8"));
+          }
+
+          const html = fs.readFileSync("expanded/index.html", "utf8");
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+          if (duplicates.length) throw new Error("Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
+
+          const js = ["expanded/app.js", "expanded/camera.js", "expanded/trainer3d.js", "expanded/power-training.js"]
+            .map((file) => fs.readFileSync(file, "utf8")).join("\n");
+          const references = new Set([
+            ...[...js.matchAll(/\$\(["']([^"']+)["']\)/g)].map((match) => match[1]),
+            ...[...js.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((match) => match[1])
+          ]);
+          const idSet = new Set(ids);
+          const missingIds = [...references].filter((id) => !idSet.has(id));
+          if (missingIds.length) throw new Error("Missing DOM IDs: " + missingIds.join(", "));
+
+          const scrollTargets = [...html.matchAll(/data-scroll-target=["']([^"']+)["']/g)].map((match) => match[1]);
+          const missingScrollTargets = [...new Set(scrollTargets.filter((target) => !idSet.has(target)))];
+          if (missingScrollTargets.length) throw new Error("Missing navigation targets: " + missingScrollTargets.join(", "));
+
+          if (!/id:"luffy"[^]*?formImage:"\.\/character-images\/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5\.jpg"/.test(js)) {
+            throw new Error("The uploaded Luffy portrait is not mapped to the Luffy mentor.");
+          }
+          if (/id:"kakashi"[^]*?formImage:"\.\/character-images\/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5\.jpg"/.test(js)) {
+            throw new Error("The Luffy portrait is still assigned to Kakashi.");
+          }
+
+          const localUrls = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
+            .map((match) => match[1])
+            .filter((url) => !/^(https?:|data:|#|mailto:|tel:)/i.test(url));
+          const missingAssets = localUrls.filter((url) => !fs.existsSync(path.resolve("expanded", url)));
+          if (missingAssets.length) throw new Error("Missing local assets: " + missingAssets.join(", "));
+
+          const app = fs.readFileSync("expanded/app.js", "utf8");
+          const usedImages = new Set([...app.matchAll(/\.\/character-images\/[^"']+/g)].map((match) => match[0]));
+          const worker = fs.readFileSync("expanded/sw.js", "utf8");
+          const cacheMatch = worker.match(/const APP_FILES = (\[[\s\S]*?\]);/);
+          if (!cacheMatch) throw new Error("Service worker APP_FILES list not found");
+          const cachedFiles = new Set(JSON.parse(cacheMatch[1]));
+          for (const image of usedImages) {
+            if (!cachedFiles.has(image)) throw new Error("Mentor image missing from service-worker precache list: " + image);
+            if (!fs.existsSync(path.resolve("expanded", image))) throw new Error("Mentor image file missing: " + image);
+          }
+
+          console.log("Expanded edition checks passed:", ids.length, "unique IDs;", references.size, "DOM references;", scrollTargets.length, "navigation targets;", localUrls.length, "local HTML assets;", usedImages.size, "mentor images.");
+          NODE
