@@ -17,8 +17,8 @@ const MENTOR_RANK_WEIGHT = {E:0,D:1,C:2,B:3,A:4,S:5,SS:6};
 const MENTOR_CHARACTERS = [
   {
     id:"jinwoo",name:"سونغ جين وو",world:"SOLO LEVELING",rank:"E",
-    formImage:"../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
-    mentorImage:"../character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    formImage:"./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
+    mentorImage:"./character-images/IMG_07d840bb-466e-431f-8c66-8c92f4f65e81.jpg",
     unlockLabel:"متاح من البداية",unlock:s=>true,
     style:"التدرّج الهادئ وبناء العادات خطوة بخطوة",
     quote:"مش مطلوب منك تبقى كامل النهارده؛ اختار خطوة واحدة تقدر تكملها.",
@@ -29,8 +29,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"naruto",name:"ناروتو أوزوماكي",world:"NARUTO",rank:"D",
-    formImage:"../character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
-    mentorImage:"../character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    formImage:"./character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
+    mentorImage:"./character-images/IMG_9330184c-6d35-405a-b9f6-d8afe8c958d6.jpg",
     unlockLabel:"المستوى 2 و 100 XP",unlock:s=>s.level>=2&&s.xp>=100,
     style:"الاستمرارية والتعلّم وروح الفريق",
     quote:"كل محاولة بتعلّمك حاجة جديدة. خليك ثابت، واطلب المساعدة وقت ما تحتاج.",
@@ -41,8 +41,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"goku",name:"سون غوكو",world:"DRAGON BALL",rank:"C",
-    formImage:"../character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
-    mentorImage:"../character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
+    formImage:"./character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
+    mentorImage:"./character-images/IMG_45c851d6-5396-4d09-a769-99e745f13930.jpg",
     unlockLabel:"المستوى 3 و 250 XP",unlock:s=>s.level>=3&&s.xp>=250,
     style:"حب التعلّم والتطور المتوازن",
     quote:"التطور مش سباق مع حد؛ جرّب، تعلّم، وخلي التقدم مناسبًا لظروفك.",
@@ -53,8 +53,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"asta",name:"أستا",world:"BLACK CLOVER",rank:"C",
-    formImage:"../character-images/IMG_9cbee220-a5cc-4245-bc86-b907dc9f2e91.jpg",
-    mentorImage:"../character-images/IMG_0802c1df-a8e5-49c5-82cf-abf026e81e5e.jpg",
+    formImage:"./character-images/IMG_9cbee220-a5cc-4245-bc86-b907dc9f2e91.jpg",
+    mentorImage:"./character-images/IMG_0802c1df-a8e5-49c5-82cf-abf026e81e5e.jpg",
     unlockLabel:"المستوى 4 و 350 XP",unlock:s=>s.level>=4&&s.xp>=350,
     style:"المثابرة وتقسيم الأهداف إلى خطوات",
     quote:"خلي هدفك واضح وخطوتك صغيرة؛ الاستمرار أذكى من الضغط على نفسك.",
@@ -65,8 +65,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"tanjiro",name:"كامادو تانجيرو",world:"DEMON SLAYER",rank:"B",
-    formImage:"../character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
-    mentorImage:"../character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
+    formImage:"./character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
+    mentorImage:"./character-images/IMG_4f838015-5b02-4270-b013-d54f27500c81.jpg",
     unlockLabel:"المستوى 5 و 500 XP",unlock:s=>s.level>=5&&s.xp>=500,
     style:"الهدوء والانتباه والتعلّم المتواصل",
     quote:"خد وقتك وافهم الخطوة قبل ما تبدأها؛ الهدوء جزء من القوة.",
@@ -77,8 +77,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"kakashi",name:"كاكاشي هاتاكي",world:"NARUTO",rank:"B",
-    formImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
-    mentorImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    formImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
+    mentorImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
     unlockLabel:"المستوى 6 و 550 XP",unlock:s=>s.level>=6&&s.xp>=550,
     style:"الملاحظة والتخطيط والتعلّم المتوازن",
     quote:"لاحظ التفاصيل، افهم الموقف، وبعدها اختار خطوتك بهدوء.",
@@ -89,8 +89,8 @@ const MENTOR_CHARACTERS = [
   },
   {
     id:"yami",name:"يامي سوكيهيرو",world:"BLACK CLOVER",rank:"B",
-    formImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
-    mentorImage:"../character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
+    formImage:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
+    mentorImage:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
     unlockLabel:"رتبة B و 1,200 XP",unlock:s=>(MENTOR_RANK_WEIGHT[s.rank]||0)>=3&&s.xp>=1200,
     style:"الثبات والتحكم وتنظيم الأولويات",
     quote:"اختار أولويتك بوضوح، واشتغل عليها بإيقاع تقدر تحافظ عليه.",
