@@ -213,7 +213,9 @@ function buildScene() {
   renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const caption = byId("power3dCaption");
   host.replaceChildren(renderer.domElement);
+  if (caption) host.appendChild(caption);
   controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 1.0, 0);
   controls.enableDamping = true;
@@ -255,6 +257,7 @@ function buildScene() {
 
 function resetPose() {
   if (!avatar) return;
+  avatar.position.set(0, 0, 0);
   avatar.rotation.set(0, 0, 0);
   if (torso) torso.rotation.set(0, 0, 0);
   shoulders.forEach((joint) => joint.rotation.set(0, 0, 0));
@@ -278,6 +281,16 @@ function animate(time) {
   const phase = playing ? (Math.sin(t * 2.3) + 1) / 2 : 0;
   const mode = selectedExercise?.mode || "idle";
   resetPose();
+  const floorModes = ["push", "pike", "plank", "incline", "scapular", "taps"];
+  if (playing && floorModes.includes(mode)) {
+    // Side-on push-up pose: rotate the neutral mannequin to a horizontal body line.
+    avatar.position.set(0, 0.27, 1.0);
+    avatar.rotation.x = -Math.PI / 2;
+    shoulders.forEach((joint) => joint.rotation.x = Math.PI / 2);
+    controls.target.set(0, 0.35, 0);
+  } else {
+    controls.target.set(0, 1.0, 0);
+  }
   if (playing) {
     if (mode === "curl") {
       elbows.forEach((joint, i) => joint.rotation.z = (i ? -1 : 1) * phase * 1.0);
@@ -296,14 +309,18 @@ function animate(time) {
       shoulders.forEach((joint, i) => { joint.rotation.z = (i ? -1 : 1) * 0.28; joint.rotation.y = (i ? -1 : 1) * -0.22; });
       elbows.forEach((joint, i) => joint.rotation.z = (i ? -1 : 1) * -0.75);
     } else if (mode === "scapular") {
-      shoulders.forEach((joint, i) => joint.rotation.y = (i ? -1 : 1) * Math.sin(t * 1.3) * 0.09);
-    } else if (mode === "taps" || mode === "reaction") {
+      shoulders.forEach((joint, i) => joint.rotation.z = (i ? -1 : 1) * Math.sin(t * 1.3) * 0.08);
+    } else if (mode === "taps") {
+      const side = Math.floor(t * 1.5) % 2;
+      shoulders[side].rotation.x = Math.PI / 2 - 0.7;
+      elbows[side].rotation.x = 0.25;
+    } else if (mode === "reaction") {
       const side = Math.floor(t * 1.5) % 2;
       shoulders[side].rotation.z = side ? -0.8 : 0.8;
       elbows[side].rotation.z = side ? -0.35 : 0.35;
     } else if (mode === "push" || mode === "pike" || mode === "plank" || mode === "incline") {
-      avatar.rotation.z = mode === "pike" ? 0.25 : 0.08;
-      elbows.forEach((joint, i) => joint.rotation.z = (i ? -1 : 1) * (0.18 + phase * 0.55));
+      elbows.forEach((joint) => joint.rotation.x = mode === "plank" ? 0 : 0.12 + phase * 0.58);
+      if (mode === "pike") torso.rotation.z = 0.18;
       if (mode === "plank") torso.rotation.z = Math.sin(t * 1.2) * 0.018;
     } else if (mode === "wall") {
       torso.rotation.z = -0.12;
@@ -338,6 +355,7 @@ function init() {
   byId("powerResetMotion")?.addEventListener("click", () => {
     playing = false;
     resetPose();
+    controls?.target.set(0, 1.0, 0);
     if (avatar) avatar.rotation.y = 0;
     const status = byId("powerMotionStatus");
     if (status) status.textContent = "العرض متوقف. اسحب النموذج لتدويره.";
