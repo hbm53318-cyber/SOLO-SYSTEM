@@ -76,18 +76,6 @@ const MENTOR_CHARACTERS = [
     dailyCategory:"study"
   },
   {
-    id:"kakashi",name:"كاكاشي هاتاكي",world:"NARUTO",rank:"B",
-    formImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
-    mentorImage:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
-    unlockLabel:"المستوى 6 و 550 XP",unlock:s=>s.level>=6&&s.xp>=550,
-    style:"الملاحظة والتخطيط والتعلّم المتوازن",
-    quote:"لاحظ التفاصيل، افهم الموقف، وبعدها اختار خطوتك بهدوء.",
-    focus:"الملاحظة وتنظيم الأولويات",
-    attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:4,focus:5,recovery:4},
-    dailyTask:"رتّب معلومة اتعلمتها النهارده في ثلاث نقاط واضحة.",
-    dailyCategory:"study"
-  },
-  {
     id:"yami",name:"يامي سوكيهيرو",world:"BLACK CLOVER",rank:"B",
     formImage:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
     mentorImage:"./character-images/IMG_de40598d-a171-45f5-a697-09152865d3aa.jpg",
@@ -99,6 +87,12 @@ const MENTOR_CHARACTERS = [
     dailyTask:"رتّب أولويتين لليوم، واختار واحدة تبدأ بها من غير استعجال.",
     dailyCategory:"personal"
   }
+];
+const EXTRA_CHARACTER_ART = [
+  {id:"extra_01",title:"شخصية إضافية 01",image:"./character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg"},
+  {id:"extra_02",title:"شخصية إضافية 02",image:"./character-images/IMG_21c391f2-7e15-443a-a001-23d1079cf42f.jpg"},
+  {id:"extra_03",title:"شخصية إضافية 03",image:"./character-images/IMG_41ef5933-6bef-4403-8abc-6e0e629571f8.jpg"},
+  {id:"extra_04",title:"شخصية إضافية 04",image:"./character-images/IMG_8aac6c5b-060d-4c1e-8640-06ee09ffad9c.jpg"}
 ];
 function playerSnapshot(){
   return {
@@ -131,8 +125,32 @@ function renderMentorChooser(){
       '<span class="mentor-choice-copy"><b>'+escapeHtml(mentor.name)+'</b><small>'+escapeHtml(mentor.world)+'</small><em>'+(unlocked?(chosen?'المرشد المختار':'متاح للاختيار'):'يفتح عند '+escapeHtml(mentor.unlockLabel))+'</em></span>'+
       (chosen?'<i class="mentor-choice-check">✓</i>':'')+'</button>';
   }).join("");
+  renderDashboardRoster(selected,snapshot);
   const chosenMentor=MENTOR_CHARACTERS.find(item=>item.id===selected)||MENTOR_CHARACTERS[0];
   $("mentorPickerNote").textContent="اختيارك الحالي: "+chosenMentor.name+" — "+chosenMentor.style+". تقدر تغيّره كل ما تفتح مرشدًا جديدًا.";
+}
+function renderDashboardRoster(selected,snapshot){
+  const list=$("dashboardCharacterList");
+  const rail=$("dashboardCharacterRail");
+  const cards=MENTOR_CHARACTERS.map(mentor=>{
+    const unlocked=mentorIsUnlocked(mentor,snapshot);
+    const chosen=selected===mentor.id;
+    const label=unlocked?(chosen?"المرشد الحالي":"اختيار المرشد"):"يفتح عند "+mentor.unlockLabel;
+    return '<button type="button" class="dashboard-character-card '+(chosen?'selected ':'')+(unlocked?'':'locked')+'" data-mentor-choice="'+mentor.id+'" '+(unlocked?'':'disabled')+' aria-pressed="'+String(chosen)+'">'+
+      '<img src="'+mentor.formImage+'" alt="" loading="lazy"><span class="dashboard-character-copy"><b>'+escapeHtml(mentor.name)+'</b><small>'+escapeHtml(mentor.world)+'</small><em>'+escapeHtml(label)+'</em></span></button>';
+  }).join("");
+  const extras=EXTRA_CHARACTER_ART.map((art,index)=>
+    '<div class="dashboard-character-card pending-character" aria-label="صورة شخصية إضافية، اسم غير مؤكد">'+
+      '<img src="'+art.image+'" alt="صورة شخصية إضافية" loading="lazy"><span class="dashboard-character-copy"><b>'+art.title+'</b><small>صورة محفوظة</small><em>الاسم يحتاج تأكيدًا</em></span></div>'
+  ).join("");
+  if(list) list.innerHTML=cards+extras;
+  if(rail) rail.innerHTML=MENTOR_CHARACTERS.map(mentor=>{
+    const unlocked=mentorIsUnlocked(mentor,snapshot);
+    const chosen=selected===mentor.id;
+    return '<button type="button" class="character-rail-card '+(chosen?'selected ':'')+(unlocked?'':'locked')+'" data-mentor-choice="'+mentor.id+'" '+(unlocked?'':'disabled')+' aria-pressed="'+String(chosen)+'"><img src="'+mentor.formImage+'" alt="" loading="lazy"><b>'+escapeHtml(mentor.name)+'</b><small>'+(chosen?'المرشد الحالي':unlocked?'متاح':'مقفل')+'</small></button>';
+  }).join("")+EXTRA_CHARACTER_ART.map(art=>
+    '<div class="character-rail-card pending-character"><img src="'+art.image+'" alt="" loading="lazy"><b>'+art.title+'</b><small>الاسم غير مؤكد</small></div>'
+  ).join("");
 }
 function renderMentorPanel(){
   const image=$("mentorHeroImage");
@@ -381,6 +399,7 @@ function renderDashboard(history, challenges=[], steps=[], skills=[], titles=[],
   $("playerName").textContent = profile.display_name || "Player";
   $("rankValue").textContent = stats.current_rank || "E";
   $("levelValue").textContent = "LV. " + (stats.level || 1);
+  if($("powerLevelValue")) $("powerLevelValue").textContent = stats.level || 1;
   $("xpValue").innerHTML = (stats.total_xp || 0) + ' <small>XP</small>';
   $("completedValue").textContent = stats.completed_quests || 0;
   $("activeDaysValue").textContent = stats.active_days || 0;
@@ -502,6 +521,20 @@ $("editProfileBtn").addEventListener("click",()=>{
 $("changeMentorBtn").addEventListener("click",()=>{
   $("editProfileBtn").click();
   $("mentorChooser")?.scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.addEventListener("click",event=>{
+  const card=event.target.closest("#dashboardCharacterList [data-mentor-choice], #dashboardCharacterRail [data-mentor-choice]");
+  if(!card||card.disabled)return;
+  $("editProfileBtn").click();
+  $("mentorId").value=card.dataset.mentorChoice;
+  renderMentorChooser();
+  $("mentorChooser")?.scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.addEventListener("click",event=>{
+  const trigger=event.target.closest("[data-scroll-target]");
+  if(!trigger)return;
+  const target=$(trigger.dataset.scrollTarget);
+  if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}
 });
 $("mentorChooser").addEventListener("click",event=>{
   const card=event.target.closest("[data-mentor-choice]");
