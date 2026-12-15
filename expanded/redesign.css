@@ -225,3 +225,24 @@ button.character-rail-card:hover:not(:disabled){border-color:#73deff;box-shadow:
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.module-shortcuts{
+  display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:12px;
+  margin:0 0 14px;padding:12px 14px;border:1px solid rgba(67,139,218,.42);
+  border-radius:12px;background:linear-gradient(100deg,rgba(8,19,43,.95),rgba(10,17,39,.94));
+}
+.module-shortcuts-heading b{display:block;font-size:12px;color:#eff7ff}
+.module-shortcuts-heading small{display:block;font-size:9px;color:#83bde8;margin-top:3px}
+.module-shortcuts-list{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2862a3 #09152b}
+.module-shortcuts-list button{
+  flex:0 0 auto;padding:8px 11px;border:1px solid rgba(67,137,218,.5);
+  border-radius:8px;background:#0b1731;color:#b8d9f7;font:inherit;font-size:9px;white-space:nowrap
+}
+.module-shortcuts-list button:hover,.module-shortcuts-list button:focus-visible{
+  border-color:#7adfff;color:#fff;box-shadow:0 0 13px rgba(49,157,255,.18);outline:none
+}
+@media(max-width:760px){
+  .module-shortcuts{grid-template-columns:1fr;gap:8px;padding:10px}
+  .module-shortcuts-heading small{display:inline;margin-inline-start:7px}
+  .module-shortcuts-list{padding-bottom:3px}
+}
