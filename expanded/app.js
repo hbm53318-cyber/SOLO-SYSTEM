@@ -202,8 +202,32 @@ function localDate(date = new Date()) {
 function headers(extra={}) {
   return { apikey: SUPABASE_KEY, Authorization: "Bearer " + (session?.access_token || SUPABASE_KEY), ...extra };
 }
+let sessionRefreshPromise = null;
+async function refreshSession() {
+  if (!session?.refresh_token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة تانية.");
+  if (!sessionRefreshPromise) {
+    const previousUser = session.user || null;
+    sessionRefreshPromise = authRequest("token?grant_type=refresh_token", {refresh_token: session.refresh_token})
+      .then(data => {
+        if (!data?.access_token || !data?.refresh_token) {
+          throw new Error("تعذر تجديد جلسة الدخول. سجّل الدخول مرة تانية.");
+        }
+        const refreshed = {...data, user: data.user || previousUser};
+        storeSession(refreshed);
+        return refreshed;
+      })
+      .finally(() => { sessionRefreshPromise = null; });
+  }
+  return sessionRefreshPromise;
+}
+
 async function api(path, options={}) {
-  const res = await fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  const send = () => fetch(SUPABASE_URL + path, { ...options, headers: headers(options.headers || {}) });
+  let res = await send();
+  if (res.status === 401 && session?.refresh_token) {
+    await refreshSession();
+    res = await send();
+  }
   const text = await res.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
   if (!res.ok) throw new Error(data?.message || data?.msg || data?.error_description || "حصلت مشكلة في الاتصال. حاول تاني.");
@@ -438,7 +462,7 @@ async function toggleChallengeStep(id, checked) {
 $("challengeForm").addEventListener("submit",async(e)=>{
   e.preventDefault();
   const title=$("challengeTitle").value.trim();
-  const stepNames=$("challengeSteps").value.split("\\n").map(x=>x.trim()).filter(Boolean);
+  const stepNames=$("challengeSteps").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
   try {
     const created=await api("/rest/v1/player_challenges",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({user_id:session.user.id,title,description:$("challengeDescription").value.trim(),category:$("challengeCategory").value})});
     if (stepNames.length && created?.[0]?.id) {
@@ -497,10 +521,34 @@ async function boot() {
   session = getSession();
   if (session?.access_token) {
     try {
-      const res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
-      if (res.ok) { session.user = await res.json(); storeSession(session); await enterPlayer(); return; }
-    } catch {}
-    storeSession(null);
+      let res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      if (res.status === 401 && session.refresh_token) {
+        await refreshSession();
+        res = await fetch(SUPABASE_URL+"/auth/v1/user",{headers:headers()});
+      }
+      if (res.ok) {
+        session.user = await res.json();
+        storeSession(session);
+        await enterPlayer();
+        return;
+      }
+      if (res.status === 401 || res.status === 403) {
+        storeSession(null);
+      } else {
+        show("authView");
+        setConnected(false);
+        setMessage("authMessage","تعذر التحقق من جلسة الدخول حاليًا. بيانات الجلسة محفوظة؛ تحقق من الاتصال ثم حدّث الصفحة.",true);
+        return;
+      }
+    } catch (err) {
+      if (err instanceof TypeError) {
+        show("authView");
+        setConnected(false);
+        setMessage("authMessage","تعذر الاتصال بخدمة تسجيل الدخول. بيانات الجلسة محفوظة؛ تحقق من الاتصال وحاول مرة أخرى.",true);
+        return;
+      }
+      storeSession(null);
+    }
   }
   show("authView"); setConnected(false);
 }
