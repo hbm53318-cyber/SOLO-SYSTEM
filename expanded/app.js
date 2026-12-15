@@ -76,16 +76,76 @@ const MENTOR_CHARACTERS = [
     dailyCategory:"study"
   },
   {
-    id:"kakashi",name:"كاكاشي هاتاكي",world:"NARUTO",rank:"B",
+    id:"luffy",name:"مونكي دي لوفي",world:"ONE PIECE",rank:"B",
     formImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
     mentorImage:"../character-images/IMG_8ab22d29-4f57-4b1c-9185-b727623590e5.jpg",
     unlockLabel:"المستوى 6 و 550 XP",unlock:s=>s.level>=6&&s.xp>=550,
+    style:"روح المغامرة والعمل بروح الفريق",
+    quote:"اختار هدفًا تحبه، واشتغل عليه مع ناس تثق فيهم، وخد الطريق خطوة بخطوة.",
+    focus:"تحديد الهدف والتعاون",
+    attributes:{speed:4,functional_strength:3,endurance:4,mobility:3,balance:3,focus:3,recovery:3},
+    dailyTask:"اكتب هدفًا واحدًا مهمًا لك، وحدد خطوة بسيطة تساعدك تبدأه.",
+    dailyCategory:"personal"
+  },
+  {
+    id:"zoro",name:"رورونوا زورو",world:"ONE PIECE",rank:"B",
+    formImage:"../character-images/solo-roster-zoro.svg",
+    mentorImage:"../character-images/solo-roster-zoro.svg",
+    unlockLabel:"المستوى 4 و 400 XP",unlock:s=>s.level>=4&&s.xp>=400,
+    style:"التركيز والإتقان والصبر",
+    quote:"قسّم المهارة إلى أجزاء صغيرة، وراجع تقدمك من غير استعجال.",
+    focus:"التركيز والتدرّب الواعي",
+    attributes:{speed:3,functional_strength:3,endurance:3,mobility:3,balance:4,focus:5,recovery:3},
+    dailyTask:"اختر مهارة واحدة، وحدد جزءًا صغيرًا تريد فهمه أو تحسينه.",
+    dailyCategory:"skill"
+  },
+  {
+    id:"nami",name:"نامي",world:"ONE PIECE",rank:"B",
+    formImage:"../character-images/solo-roster-nami.svg",
+    mentorImage:"../character-images/solo-roster-nami.svg",
+    unlockLabel:"المستوى 4 و 450 XP",unlock:s=>s.level>=4&&s.xp>=450,
+    style:"التخطيط وإدارة الوقت والموارد",
+    quote:"قبل ما تبدأ، رتّب أولوياتك واعرف إيه المتاح قدامك.",
+    focus:"التخطيط واتخاذ القرار",
+    attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:4,focus:5,recovery:4},
+    dailyTask:"رتّب ثلاث مهام حسب أهميتها، واختار واحدة فقط تبدأ بها.",
+    dailyCategory:"personal"
+  },
+  {
+    id:"kakashi",name:"كاكاشي هاتاكي",world:"NARUTO",rank:"A",
+    formImage:"../character-images/solo-roster-kakashi.svg",
+    mentorImage:"../character-images/solo-roster-kakashi.svg",
+    unlockLabel:"المستوى 5 و 600 XP",unlock:s=>s.level>=5&&s.xp>=600,
     style:"الملاحظة والتخطيط والتعلّم المتوازن",
     quote:"لاحظ التفاصيل، افهم الموقف، وبعدها اختار خطوتك بهدوء.",
     focus:"الملاحظة وتنظيم الأولويات",
     attributes:{speed:3,functional_strength:2,endurance:3,mobility:3,balance:4,focus:5,recovery:4},
     dailyTask:"رتّب معلومة اتعلمتها النهارده في ثلاث نقاط واضحة.",
     dailyCategory:"study"
+  },
+  {
+    id:"vegeta",name:"فيجيتا",world:"DRAGON BALL",rank:"A",
+    formImage:"../character-images/solo-roster-vegeta.svg",
+    mentorImage:"../character-images/solo-roster-vegeta.svg",
+    unlockLabel:"المستوى 6 و 800 XP",unlock:s=>s.level>=6&&s.xp>=800,
+    style:"الانضباط والمراجعة الهادئة للأهداف",
+    quote:"قارن تقدمك بنفسك فقط، وخلّي الخطة قابلة للاستمرار.",
+    focus:"الانضباط والتقييم الذاتي",
+    attributes:{speed:3,functional_strength:3,endurance:3,mobility:2,balance:3,focus:5,recovery:3},
+    dailyTask:"راجع هدفًا قديمًا، واكتب تعديلًا واحدًا يجعله أوضح وأسهل للمتابعة.",
+    dailyCategory:"personal"
+  },
+  {
+    id:"yamato",name:"ياماتو",world:"ONE PIECE",rank:"A",
+    formImage:"../character-images/solo-roster-yamato.svg",
+    mentorImage:"../character-images/solo-roster-yamato.svg",
+    unlockLabel:"المستوى 7 و 1,000 XP",unlock:s=>s.level>=7&&s.xp>=1000,
+    style:"الاستقلال والثبات واحترام الحدود",
+    quote:"خليك صاحب قرارك، واختار تحديات تناسب وقتك وقدرتك.",
+    focus:"الاستقلال والتوازن",
+    attributes:{speed:3,functional_strength:3,endurance:3,mobility:3,balance:4,focus:4,recovery:4},
+    dailyTask:"اكتب قرارًا صغيرًا اتخذته بنفسك اليوم، وإيه اللي تعلمته منه.",
+    dailyCategory:"personal"
   },
   {
     id:"yami",name:"يامي سوكيهيرو",world:"BLACK CLOVER",rank:"B",
@@ -123,7 +183,7 @@ function renderMentorChooser(){
   let selected=hidden.value||profile?.player_goal?.mentor_id||"jinwoo";
   if(!MENTOR_CHARACTERS.some(item=>item.id===selected&&mentorIsUnlocked(item,snapshot)))selected="jinwoo";
   hidden.value=selected;
-  host.innerHTML=MENTOR_CHARACTERS.map(mentor=>{
+  const markup=MENTOR_CHARACTERS.map(mentor=>{
     const unlocked=mentorIsUnlocked(mentor,snapshot);
     const chosen=selected===mentor.id;
     return '<button type="button" class="mentor-choice '+(chosen?'selected ':'')+(unlocked?'':'locked')+'" data-mentor-choice="'+mentor.id+'" '+(unlocked?'':'disabled')+' aria-pressed="'+String(chosen)+'">'+
@@ -131,15 +191,23 @@ function renderMentorChooser(){
       '<span class="mentor-choice-copy"><b>'+escapeHtml(mentor.name)+'</b><small>'+escapeHtml(mentor.world)+'</small><em>'+(unlocked?(chosen?'المرشد المختار':'متاح للاختيار'):'يفتح عند '+escapeHtml(mentor.unlockLabel))+'</em></span>'+
       (chosen?'<i class="mentor-choice-check">✓</i>':'')+'</button>';
   }).join("");
+  host.innerHTML=markup;
+  const dashboardHost=$("dashboardMentorChooser");
+  if(dashboardHost)dashboardHost.innerHTML=markup;
   const chosenMentor=MENTOR_CHARACTERS.find(item=>item.id===selected)||MENTOR_CHARACTERS[0];
-  $("mentorPickerNote").textContent="اختيارك الحالي: "+chosenMentor.name+" — "+chosenMentor.style+". تقدر تغيّره كل ما تفتح مرشدًا جديدًا.";
+  const note="اختيارك الحالي: "+chosenMentor.name+" — "+chosenMentor.style+". تقدر تغيّره كل ما تفتح مرشدًا جديدًا.";
+  if($("mentorPickerNote"))$("mentorPickerNote").textContent=note;
+  if($("dashboardMentorNote"))$("dashboardMentorNote").textContent=note;
 }
 function renderMentorPanel(){
   const image=$("mentorHeroImage");
   if(!image)return;
   const mentor=getSelectedMentor();
+  const hiddenMentor=$("mentorId");
+  if(hiddenMentor)hiddenMentor.value=mentor.id;
   image.src=mentor.mentorImage;
   image.alt="صورة المرشد "+mentor.name;
+  renderMentorChooser();
   $("mentorWorldLabel").textContent=mentor.world;
   $("mentorHeroName").textContent=mentor.name;
   $("mentorHeroStyle").textContent=mentor.style;
@@ -476,14 +544,39 @@ $("editProfileBtn").addEventListener("click",()=>{
   show("onboardingView");
 });
 $("changeMentorBtn").addEventListener("click",()=>{
-  $("editProfileBtn").click();
-  $("mentorChooser")?.scrollIntoView({behavior:"smooth",block:"center"});
+  const panel=$("dashboardMentorRoster");
+  if(!panel)return;
+  panel.classList.toggle("hidden");
+  if(!panel.classList.contains("hidden"))panel.scrollIntoView({behavior:"smooth",block:"center"});
 });
+$("closeMentorRosterBtn")?.addEventListener("click",()=>$("dashboardMentorRoster")?.classList.add("hidden"));
 $("mentorChooser").addEventListener("click",event=>{
   const card=event.target.closest("[data-mentor-choice]");
   if(!card||card.disabled)return;
   $("mentorId").value=card.dataset.mentorChoice;
   renderMentorChooser();
+});
+$("dashboardMentorChooser")?.addEventListener("click",async event=>{
+  const card=event.target.closest("[data-mentor-choice]");
+  if(!card||card.disabled)return;
+  const mentor=MENTOR_CHARACTERS.find(item=>item.id===card.dataset.mentorChoice);
+  if(!mentor||!session?.user?.id||!profile)return;
+  const previous=$("mentorId").value;
+  $("mentorId").value=mentor.id;
+  renderMentorChooser();
+  const saved=profile.player_goal&&typeof profile.player_goal==="object"?profile.player_goal:{};
+  const playerGoal={...saved,mode:"template",template:mentor.id,name:"مسار "+mentor.name,goal_text:saved.goal_text||"تطوير متوازن للمهارات والعادات",attributes:mentor.attributes,custom_note:mentor.focus,mentor_id:mentor.id};
+  try{
+    await api("/rest/v1/player_profiles?user_id=eq."+session.user.id,{method:"PATCH",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({player_goal:playerGoal,updated_at:new Date().toISOString()})});
+    profile={...profile,player_goal:playerGoal};
+    renderMentorPanel();
+    $("dashboardMentorRoster").classList.add("hidden");
+    showSystemToast("تم اختيار "+mentor.name+" وحفظه");
+  }catch(err){
+    $("mentorId").value=previous;
+    renderMentorChooser();
+    alert("لم يتم حفظ اختيار المرشد: "+err.message);
+  }
 });
 $("mentorDailyChallengeBtn").addEventListener("click",addMentorDailyQuest);
 $("logoutBtn").addEventListener("click",async()=>{
